@@ -120,11 +120,15 @@ export default function QuickMatchResult() {
       // Load opponent name and phone
       if (m.athlete_two_id) {
         const opponentId = m.athlete_one_id === currentAthlete.id ? m.athlete_two_id : m.athlete_one_id;
+        console.log("Loading opponent:", opponentId);
+        
         const { data: opponentAthlete } = await db
           .from("athletes")
           .select("user_id")
           .eq("id", opponentId)
           .maybeSingle();
+
+        console.log("Opponent athlete:", opponentAthlete);
 
         const opponent = opponentAthlete as unknown as { user_id: string } | null;
         if (opponent?.user_id) {
@@ -134,11 +138,17 @@ export default function QuickMatchResult() {
             .eq("id", opponent.user_id)
             .maybeSingle()) as unknown as { data: Profile | null };
 
-          if (profile?.full_name) {
-            setOpponentName(profile.full_name);
-          }
-          if (profile?.phone) {
-            setOpponentPhone(profile.phone);
+          console.log("Opponent profile:", profile);
+
+          if (profile) {
+            const name = profile.full_name || "Adversário";
+            setOpponentName(name);
+            console.log("Set opponent name:", name);
+            
+            if (profile.phone) {
+              setOpponentPhone(profile.phone);
+              console.log("Set opponent phone:", profile.phone);
+            }
           }
         }
       }
