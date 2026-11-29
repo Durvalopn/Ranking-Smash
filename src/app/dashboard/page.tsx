@@ -5,13 +5,13 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Dashboard", description: "Acompanhe seus confrontos, resultados e classificação." };
 
-type Profile = { full_name: string | null };
+type Profile = { full_name: string | null; email?: string };
 type Athlete = { id: string; user_id: string; current_class: number | null; status: string };
 type Season = { id: string; name: string; year: number; status: string; rounds_count: number };
 type Round = { id: string; season_id: string; round_number: number; status: string; closes_at: string | null };
 type Match = { id: string; round_id: string; athlete_one_id: string; athlete_two_id: string | null; draw_order: number | null };
 type OpponentAthlete = { id: string; user_id: string };
-type OpponentProfile = { id: string; full_name: string | null; phone: string | null };
+type OpponentProfile = { id: string; full_name: string | null; phone: string | null; email?: string };
 
 function getClassNumber(value: unknown) {
   if (typeof value === "number") {
@@ -100,7 +100,7 @@ export default async function DashboardPage() {
       if (athletes_list.length > 0) {
         const userIds = athletes_list.map(a => a.user_id).filter(Boolean);
         const { data: profileData } = userIds.length > 0
-          ? await supabase.from("profiles").select("id,full_name,phone").in("id", userIds)
+          ? await supabase.from("profiles").select("id,full_name,phone,email").in("id", userIds)
           : { data: [] };
 
         const profiles_list = (profileData ?? []) as OpponentProfile[];
@@ -112,6 +112,12 @@ export default async function DashboardPage() {
           const profile1 = athlete1 ? profilesByUserId.get(athlete1.user_id) : null;
           const profile2 = athlete2 ? profilesByUserId.get(athlete2.user_id) : null;
 
+          const getName = (profile: OpponentProfile | null | undefined) => {
+            if (profile?.full_name) return profile.full_name;
+            if (profile?.email) return profile.email.split("@")[0];
+            return "Adversário";
+          };
+
           console.log("DEBUG dashboard:", {
             match_id: m.id,
             athlete_one: { id: m.athlete_one_id, profile: profile1 },
@@ -121,7 +127,7 @@ export default async function DashboardPage() {
           return {
             ...m,
             athlete_one_name: profile1?.full_name || "Você",
-            athlete_two_name: m.athlete_two_id ? (profile2?.full_name || "Adversário") : null,
+            athlete_two_name: m.athlete_two_id ? getName(profile2) : null,
             athlete_one_phone: profile1?.phone ?? null,
             athlete_two_phone: m.athlete_two_id ? (profile2?.phone ?? null) : null,
           };

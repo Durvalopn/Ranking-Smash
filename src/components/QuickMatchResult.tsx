@@ -22,7 +22,7 @@ type Match = {
 type Athlete = { id: string; user_id: string; current_class: number; status: string };
 type Round = { id: string; round_number: number; status: string };
 type Season = { id: string; name: string; year: number; status: string };
-type Profile = { id: string; full_name: string | null; phone: string | null };
+type Profile = { id: string; full_name: string | null; phone: string | null; email?: string };
 
 const editableStatuses = ["scheduled", "pending", "awaiting_result", "contested", "result_submitted", "completed", "walkover"];
 const savedStatuses = ["result_submitted", "completed", "walkover"];
@@ -134,14 +134,14 @@ export default function QuickMatchResult() {
         if (opponent?.user_id) {
           const { data: profile } = (await db
             .from("profiles")
-            .select("full_name,phone")
+            .select("full_name,phone,email")
             .eq("id", opponent.user_id)
             .maybeSingle()) as unknown as { data: Profile | null };
 
           console.log("Opponent profile:", profile);
 
           if (profile) {
-            const name = profile.full_name || "Adversário";
+            const name = profile.full_name || profile.email?.split("@")[0] || "Adversário";
             setOpponentName(name);
             console.log("Set opponent name:", name);
             
