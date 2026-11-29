@@ -69,7 +69,6 @@ export default async function DashboardPage() {
   const matchesQuery = supabase
     .from("matches")
     .select("id,round_id,athlete_one_id,athlete_two_id,draw_order")
-    .eq("season_id", season.id)
     .or(`athlete_one_id.eq.${athlete.id},athlete_two_id.eq.${athlete.id}`)
     .order("draw_order", { ascending: true });
 
