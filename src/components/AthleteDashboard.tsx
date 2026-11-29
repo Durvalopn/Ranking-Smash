@@ -101,7 +101,7 @@ export default function AthleteDashboard({
   const opponent = match?.athlete_two_id
     ? userIsFirst
       ? match.athlete_two_name ?? "Adversário"
-      : match.athlete_one_name ?? "Você"
+      : match.athlete_one_name ?? "Adversário"
     : "BYE";
   const opponentPhone = match?.athlete_two_id
     ? userIsFirst

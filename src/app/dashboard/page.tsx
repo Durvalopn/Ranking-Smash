@@ -119,16 +119,17 @@ export default async function DashboardPage() {
 
           console.log("DEBUG dashboard:", {
             match_id: m.id,
+            athleteId: athlete.id,
             athlete_one: { id: m.athlete_one_id, profile: profile1 },
             athlete_two: { id: m.athlete_two_id, profile: profile2 },
           });
 
           return {
             ...m,
-            athlete_one_name: profile1?.full_name || "Você",
-            athlete_two_name: m.athlete_two_id ? getName(profile2) : null,
+            athlete_one_name: profile1 ? getName(profile1) : "Atleta 1",
+            athlete_two_name: profile2 ? getName(profile2) : "Atleta 2",
             athlete_one_phone: profile1?.phone ?? null,
-            athlete_two_phone: m.athlete_two_id ? (profile2?.phone ?? null) : null,
+            athlete_two_phone: profile2?.phone ?? null,
           };
         });
       }
