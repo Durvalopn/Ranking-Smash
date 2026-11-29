@@ -109,6 +109,17 @@ export default function AthleteDashboard({
       : match.athlete_one_phone
     : null;
 
+  // Debug: render raw match data
+  const debugMatch = match ? {
+    id: match.id,
+    athlete_one_id: match.athlete_one_id,
+    athlete_one_name: match.athlete_one_name,
+    athlete_two_id: match.athlete_two_id,
+    athlete_two_name: match.athlete_two_name,
+    athlete_one_phone: match.athlete_one_phone,
+    athlete_two_phone: match.athlete_two_phone,
+  } : null;
+
   return (
     <main className="page-container py-10">
       <div className="mx-auto max-w-6xl">
@@ -167,6 +178,14 @@ export default function AthleteDashboard({
 
         {message && <div className="mt-4 rounded-lg bg-emerald-500/10 p-3 text-sm text-emerald-300">{message}</div>}
         {error && <div className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-300">{error}</div>}
+
+        {/* DEBUG: Show raw match data */}
+        {debugMatch && (
+          <div className="mt-4 rounded-lg bg-slate-900 p-3 text-xs text-slate-300 font-mono">
+            <p className="font-semibold text-slate-200">DEBUG Match Data:</p>
+            <pre>{JSON.stringify(debugMatch, null, 2)}</pre>
+          </div>
+        )}
 
         <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-950/40 p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
