@@ -84,7 +84,7 @@ export default async function DashboardPage() {
   let dashboardMatches: any[] = currentMatches.map(m => ({
     ...m,
     athlete_one_name: "Você",
-    athlete_two_name: "Atleta",
+    athlete_two_name: "Adversário",
     athlete_one_phone: null as string | null,
     athlete_two_phone: null as string | null,
   }));
@@ -111,6 +111,12 @@ export default async function DashboardPage() {
           const athlete2 = athletes_list.find(a => a.id === m.athlete_two_id);
           const profile1 = athlete1 ? profilesByUserId.get(athlete1.user_id) : null;
           const profile2 = athlete2 ? profilesByUserId.get(athlete2.user_id) : null;
+
+          console.log("DEBUG dashboard:", {
+            match_id: m.id,
+            athlete_one: { id: m.athlete_one_id, profile: profile1 },
+            athlete_two: { id: m.athlete_two_id, profile: profile2 },
+          });
 
           return {
             ...m,

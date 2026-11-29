@@ -100,8 +100,8 @@ export default function AthleteDashboard({
   const isLicensedWithoutMatch = !match && status === "licensed";
   const opponent = match?.athlete_two_id
     ? userIsFirst
-      ? match.athlete_two_name ?? "Atleta"
-      : match.athlete_one_name ?? "Atleta"
+      ? match.athlete_two_name ?? "Adversário"
+      : match.athlete_one_name ?? "Você"
     : "BYE";
   const opponentPhone = match?.athlete_two_id
     ? userIsFirst
