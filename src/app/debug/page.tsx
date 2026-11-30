@@ -3,6 +3,12 @@ import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
+type Profile = { id: string; full_name: string | null; phone: string | null; email: string | null };
+type Athlete = { id: string; user_id: string; status: string; current_class: number | null };
+type Season = { id: string; name: string; year: number; status: string };
+type Round = { id: string; season_id: string; round_number: number; status: string };
+type Match = { id: string; round_id: string; athlete_one_id: string; athlete_two_id: string | null; status: string };
+
 export default async function DebugPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -10,14 +16,7 @@ export default async function DebugPage() {
   if (!user) redirect("/login?next=/debug");
 
   // Load all data
-  const [
-    { data: profileData },
-    { data: athleteData },
-    { data: seasonData },
-    { data: roundData },
-    { data: matchData },
-    { data: allProfilesData },
-  ] = await Promise.all([
+  const [profileResult, athleteResult, seasonResult, roundResult, matchResult, allProfilesResult] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", user.id),
     supabase.from("athletes").select("*").eq("user_id", user.id),
     supabase.from("seasons").select("*").order("year", { ascending: false }).limit(5),
@@ -25,6 +24,13 @@ export default async function DebugPage() {
     supabase.from("matches").select("*").limit(20),
     supabase.from("profiles").select("*").limit(10),
   ]);
+
+  const profileData = (profileResult.data ?? []) as Profile[];
+  const athleteData = (athleteResult.data ?? []) as Athlete[];
+  const seasonData = (seasonResult.data ?? []) as Season[];
+  const roundData = (roundResult.data ?? []) as Round[];
+  const matchData = (matchResult.data ?? []) as Match[];
+  const allProfilesData = (allProfilesResult.data ?? []) as Profile[];
 
   const userProfile = profileData?.[0];
   const userAthlete = athleteData?.[0];
@@ -65,7 +71,7 @@ export default async function DebugPage() {
           <h2 className="text-xl font-bold mb-4 text-emerald-400">📅 Temporadas ({seasonData?.length || 0})</h2>
           {seasonData && seasonData.length > 0 ? (
             <div className="space-y-3">
-              {seasonData.map((s: any) => (
+              {seasonData.map((s: Season) => (
                 <div key={s.id} className="border border-slate-800 p-3 rounded">
                   <div><span className="text-slate-400">ID:</span> {s.id}</div>
                   <div><span className="text-slate-400">Name:</span> {s.name}</div>
@@ -83,7 +89,7 @@ export default async function DebugPage() {
           <h2 className="text-xl font-bold mb-4 text-emerald-400">🔄 Rodadas ({roundData?.length || 0})</h2>
           {roundData && roundData.length > 0 ? (
             <div className="space-y-3">
-              {roundData.map((r: any) => (
+              {roundData.map((r: Round) => (
                 <div key={r.id} className="border border-slate-800 p-3 rounded">
                   <div><span className="text-slate-400">Round:</span> {r.round_number}</div>
                   <div><span className="text-slate-400">Status:</span> <span className={r.status === "open" ? "text-emerald-400" : "text-slate-400"}>{r.status}</span></div>
@@ -101,7 +107,7 @@ export default async function DebugPage() {
           <h2 className="text-xl font-bold mb-4 text-emerald-400">⚽ Matches ({matchData?.length || 0})</h2>
           {matchData && matchData.length > 0 ? (
             <div className="space-y-3">
-              {matchData.map((m: any) => (
+              {matchData.map((m: Match) => (
                 <div key={m.id} className="border border-slate-800 p-3 rounded">
                   <div><span className="text-slate-400">Match ID:</span> {m.id}</div>
                   <div><span className="text-slate-400">Athlete 1:</span> {m.athlete_one_id}</div>
@@ -121,7 +127,7 @@ export default async function DebugPage() {
           <h2 className="text-xl font-bold mb-4 text-emerald-400">👥 Perfis de Atletas (sample)</h2>
           {allProfilesData && allProfilesData.length > 0 ? (
             <div className="space-y-2 max-h-96 overflow-y-auto">
-              {allProfilesData.map((p: any) => (
+              {allProfilesData.map((p: Profile) => (
                 <div key={p.id} className="border border-slate-800 p-2 rounded text-xs">
                   <span className="text-slate-400">ID:</span> {p.id.substring(0, 8)}... | 
                   <span className="text-slate-400"> Nome:</span> {p.full_name || "❌"} | 
