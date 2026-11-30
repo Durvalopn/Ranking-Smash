@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Dashboard", description: "Acompanhe seus confrontos, resultados e classificação." };
 
-// Disable cache to ensure fresh data
+export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 type Profile = { full_name: string | null; email?: string };
