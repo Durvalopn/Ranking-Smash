@@ -124,14 +124,29 @@ export default async function DashboardPage() {
   console.log("  - phonesMap size:", phonesMap.size);
 
   // Usar mapas para populate matches
-  let dashboardMatches: any[] = currentMatches.map(m => ({
-    ...m,
-    athlete_one_name: namesMap.get(m.athlete_one_id) ?? "Atleta",
-    athlete_two_name: m.athlete_two_id ? namesMap.get(m.athlete_two_id) ?? "Atleta" : "Adversário",
-    athlete_one_phone: phonesMap.get(m.athlete_one_id) ?? null,
-    athlete_two_phone: m.athlete_two_id ? phonesMap.get(m.athlete_two_id) ?? null : null,
-  }));
+  let dashboardMatches: any[] = currentMatches.map(m => {
+    const athlete1_name = namesMap.get(m.athlete_one_id) ?? "Atleta";
+    const athlete2_name = m.athlete_two_id ? namesMap.get(m.athlete_two_id) ?? "Atleta" : "Adversário";
+    const athlete1_phone = phonesMap.get(m.athlete_one_id) ?? null;
+    const athlete2_phone = m.athlete_two_id ? phonesMap.get(m.athlete_two_id) ?? null : null;
+    
+    return {
+      ...m,
+      athlete_one_name: athlete1_name,
+      athlete_two_name: athlete2_name,
+      athlete_one_phone: athlete1_phone,
+      athlete_two_phone: athlete2_phone,
+      _debug: {
+        athlete_two_id_exists: !!m.athlete_two_id,
+        athlete_two_id_value: m.athlete_two_id,
+        athlete2_in_namesMap: namesMap.has(m.athlete_two_id!),
+        athlete2_in_phonesMap: phonesMap.has(m.athlete_two_id!),
+      }
+    };
+  });
 
+  console.log("🔍 DASHBOARD - CurrentMatches:", currentMatches.length);
+  console.log("🔍 DASHBOARD - NamesMap size:", namesMap.size, "entries:", Array.from(namesMap.entries()).slice(0, 5));
   console.log("🔍 DASHBOARD - Matches finais:", JSON.stringify(dashboardMatches, null, 2));
 
   return (

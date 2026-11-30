@@ -122,6 +122,7 @@ export default function AthleteDashboard({
     athlete_two_phone: match.athlete_two_phone,
     calculated_opponent: opponent,
     calculated_opponentPhone: opponentPhone,
+    server_debug: (match as any)._debug,
   } : {
     hasMatches: Boolean(matches && matches.length > 0),
     matchesLength: matches?.length ?? 0,
