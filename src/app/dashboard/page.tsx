@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import AthleteDashboard from "@/components/AthleteDashboard";
 import Navigation from "@/components/Navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { getOpponentId } from "@/lib/opponent";
 
 export const metadata = { title: "Dashboard", description: "Acompanhe seus confrontos, resultados e classificação." };
 
@@ -14,7 +16,7 @@ type Season = { id: string; name: string; year: number; status: string; rounds_c
 type Round = { id: string; season_id: string; round_number: number; status: string; closes_at: string | null };
 type Match = { id: string; round_id: string; athlete_one_id: string; athlete_two_id: string | null; draw_order: number | null };
 type OpponentAthlete = { id: string; user_id: string };
-type OpponentProfile = { id: string; full_name: string | null; phone: string | null; email?: string };
+type OpponentProfile = { full_name: string | null; phone?: string | null };
 
 function getClassNumber(value: unknown) {
   if (typeof value === "number") {
@@ -53,10 +55,7 @@ export default async function DashboardPage() {
   const seasons = (seasonData ?? []) as Season[];
   const season = seasons.find(s => s.status === "open") ?? seasons[0];
 
-  console.log("🔍 DASHBOARD DEBUG - Season:", season?.id, "Status:", season?.status);
-
   if (!season || !athlete) {
-    console.log("⚠️ DASHBOARD - Sem season ou athlete, retornando com matches vazio");
     return (
       <>
         <Navigation />
@@ -78,80 +77,69 @@ export default async function DashboardPage() {
     .or(`athlete_one_id.eq.${athlete.id},athlete_two_id.eq.${athlete.id}`)
     .order("draw_order", { ascending: true });
 
-  const [{ data: roundData }, { data: matchData }] = await Promise.all([roundsQuery, matchesQuery]);
+  const [{ data: roundData, error: roundsError }, { data: matchData, error: matchesError }] = await Promise.all([roundsQuery, matchesQuery]);
+  if (roundsError || matchesError) {
+    console.error("[dashboard] Não foi possível consultar os confrontos.", roundsError || matchesError);
+    throw new Error("Não foi possível carregar os confrontos.");
+  }
 
   const rounds = (roundData ?? []) as Round[];
   const matches = (matchData ?? []) as Match[];
   const currentRound = rounds.find(r => r.status === "open") ?? rounds[rounds.length - 1];
   const currentMatches = currentRound ? matches.filter(m => m.round_id === currentRound.id) : [];
 
-  console.log("🔍 DASHBOARD - Athlete ID:", athlete.id);
-  console.log("🔍 DASHBOARD - Rounds carregados:", rounds.length, "Rounds:", rounds.map(r => ({ id: r.id, number: r.round_number, status: r.status })));
-  console.log("🔍 DASHBOARD - Matches carregados:", matches.length);
-  console.log("🔍 DASHBOARD - Matches raw:", matches.map(m => ({ id: m.id, round_id: m.round_id, athlete_one_id: m.athlete_one_id, athlete_two_id: m.athlete_two_id })));
-  console.log("🔍 DASHBOARD - CurrentRound:", currentRound?.id, "Number:", currentRound?.round_number, "Status:", currentRound?.status);
-  console.log("🔍 DASHBOARD - CurrentMatches:", currentMatches.length);
-  if (currentMatches.length > 0) {
-    console.log("🔍 DASHBOARD - CurrentMatches raw:", JSON.stringify(currentMatches, null, 2));
-  }
+  const match = currentMatches[0];
+  const opponentId = match ? getOpponentId(match, athlete.id) : null;
+  let opponentName: string | null = null;
+  let opponentPhone: string | null = null;
+  let contactError = false;
 
-  // Load all athletes and profiles (como a Classificação faz)
-  const { data: allAthletesData } = await supabase.from("athletes").select("id,user_id,status");
-  const { data: allProfilesData } = await supabase.from("profiles").select("id,full_name,phone,email");
-  
-  const allAthletes = (allAthletesData ?? []) as Array<{ id: string; user_id: string; status: string }>;
-  const allProfiles = (allProfilesData ?? []) as Array<{ id: string; full_name: string | null; phone: string | null; email: string | null }>;
-  
-  // Criar mapas como a Classificação faz
-  const profileMap = new Map<string, { id: string; full_name: string | null; phone: string | null; email: string | null }>();
-  for (const p of allProfiles) {
-    profileMap.set(p.id, p);
-  }
-  
-  const namesMap = new Map<string, string>();
-  for (const a of allAthletes) {
-    const prof = profileMap.get(a.user_id);
-    namesMap.set(a.id, prof?.full_name ?? "Atleta");
-  }
-  
-  const phonesMap = new Map<string, string | null>();
-  for (const a of allAthletes) {
-    const prof = profileMap.get(a.user_id);
-    const phone = prof?.phone?.trim() || null;
-    phonesMap.set(a.id, phone);
-  }
-
-  console.log("🔍 DASHBOARD - Estratégia Classificação:");
-  console.log("  - Todos os athletes carregados:", allAthletes.length);
-  console.log("  - Todos os profiles carregados:", allProfiles.length);
-  console.log("  - namesMap size:", namesMap.size);
-  console.log("  - phonesMap size:", phonesMap.size);
-
-  // Usar mapas para populate matches
-  let dashboardMatches: any[] = currentMatches.map(m => {
-    const athlete1_name = namesMap.get(m.athlete_one_id) ?? "Atleta";
-    const athlete2_name = m.athlete_two_id ? namesMap.get(m.athlete_two_id) ?? "Atleta" : "Adversário";
-    const athlete1_phone = phonesMap.get(m.athlete_one_id) ?? null;
-    const athlete2_phone = m.athlete_two_id ? phonesMap.get(m.athlete_two_id) ?? null : null;
-    
-    return {
-      ...m,
-      athlete_one_name: athlete1_name,
-      athlete_two_name: athlete2_name,
-      athlete_one_phone: athlete1_phone,
-      athlete_two_phone: athlete2_phone,
-      _debug: {
-        athlete_two_id_exists: !!m.athlete_two_id,
-        athlete_two_id_value: m.athlete_two_id,
-        athlete2_in_namesMap: namesMap.has(m.athlete_two_id!),
-        athlete2_in_phonesMap: phonesMap.has(m.athlete_two_id!),
+  if (opponentId) {
+    const { data: opponentData, error: opponentError } = await supabase
+      .from("athletes").select("id,user_id").eq("id", opponentId).maybeSingle();
+    const opponent = opponentData as OpponentAthlete | null;
+    if (opponentError || !opponent) {
+      console.error("[dashboard] Não foi possível consultar o atleta adversário.", opponentError);
+      contactError = true;
+    } else {
+      const { data: profileData, error: profileError } = await supabase
+        .from("profiles").select("*").eq("id", opponent.user_id).maybeSingle();
+      const opponentProfile = profileData as OpponentProfile | null;
+      if (profileError) {
+        console.error("[dashboard] Não foi possível consultar o perfil do adversário.", profileError);
+        contactError = true;
       }
-    };
-  });
+      opponentName = opponentProfile?.full_name?.trim() || null;
+      opponentPhone = opponentProfile?.phone?.trim() || null;
 
-  console.log("🔍 DASHBOARD - CurrentMatches:", currentMatches.length);
-  console.log("🔍 DASHBOARD - NamesMap size:", namesMap.size, "entries:", Array.from(namesMap.entries()).slice(0, 5));
-  console.log("🔍 DASHBOARD - Matches finais:", JSON.stringify(dashboardMatches, null, 2));
+      try {
+        const { data, error } = await createAdminClient().auth.admin.getUserById(opponent.user_id);
+        if (error) {
+          console.error("[dashboard] Não foi possível consultar o contato do adversário.", error);
+          contactError = true;
+        } else {
+          const metadata = data.user?.user_metadata;
+          if (!opponentName && typeof metadata?.full_name === "string") {
+            opponentName = metadata.full_name.trim() || null;
+          }
+          if (typeof metadata?.phone === "string" && metadata.phone.trim()) {
+            opponentPhone = metadata.phone.trim();
+          }
+        }
+      } catch (error) {
+        console.error("[dashboard] Não foi possível configurar o acesso ao contato do adversário.", error);
+        contactError = true;
+      }
+    }
+  }
+
+  const dashboardMatches = match ? [{
+    ...match,
+    athlete_one_name: match.athlete_one_id === opponentId ? opponentName : athleteName,
+    athlete_two_name: match.athlete_two_id === opponentId ? opponentName : athleteName,
+    athlete_one_phone: match.athlete_one_id === opponentId ? opponentPhone : null,
+    athlete_two_phone: match.athlete_two_id === opponentId ? opponentPhone : null,
+  }] : [];
 
   return (
     <>
@@ -166,6 +154,7 @@ export default async function DashboardPage() {
         totalRounds={season.rounds_count ?? rounds.length}
         roundDeadline={currentRound?.closes_at ?? null}
         matches={dashboardMatches}
+        contactError={contactError}
       />
     </>
   );

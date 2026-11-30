@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import QuickMatchResult from "@/components/QuickMatchResult";
+import { whatsappUrl } from "@/lib/whatsapp";
 
 type Match = {
   id: string;
   athlete_one_id: string;
   athlete_two_id: string | null;
-  athlete_one_name?: string;
+  athlete_one_name?: string | null;
   athlete_two_name?: string | null;
   athlete_one_phone?: string | null;
   athlete_two_phone?: string | null;
@@ -24,6 +25,7 @@ type Props = {
   totalRounds?: number;
   roundDeadline?: string | null;
   matches: Match[];
+  contactError?: boolean;
 };
 
 export default function AthleteDashboard({
@@ -36,6 +38,7 @@ export default function AthleteDashboard({
   totalRounds = 0,
   roundDeadline = null,
   matches,
+  contactError = false,
 }: Props) {
   const [status, setStatus] = useState(athleteStatus);
   const [canChoosePending, setCanChoosePending] = useState(false);
@@ -109,26 +112,7 @@ export default function AthleteDashboard({
       : match.athlete_one_phone
     : null;
 
-  // Debug: render raw match data
-  const debugMatch = match ? {
-    id: match.id,
-    athleteId: athleteId,
-    userIsFirst: userIsFirst,
-    athlete_one_id: match.athlete_one_id,
-    athlete_one_name: match.athlete_one_name,
-    athlete_one_phone: match.athlete_one_phone,
-    athlete_two_id: match.athlete_two_id,
-    athlete_two_name: match.athlete_two_name,
-    athlete_two_phone: match.athlete_two_phone,
-    calculated_opponent: opponent,
-    calculated_opponentPhone: opponentPhone,
-    server_debug: (match as any)._debug,
-  } : {
-    hasMatches: Boolean(matches && matches.length > 0),
-    matchesLength: matches?.length ?? 0,
-    athleteId: athleteId,
-    message: "Nenhum match encontrado"
-  };
+  const opponentWhatsappUrl = whatsappUrl(opponentPhone);
 
   return (
     <main className="page-container py-10">
@@ -189,30 +173,6 @@ export default function AthleteDashboard({
         {message && <div className="mt-4 rounded-lg bg-emerald-500/10 p-3 text-sm text-emerald-300">{message}</div>}
         {error && <div className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-300">{error}</div>}
 
-        {/* DEBUG: Show raw match data - ALWAYS VISIBLE */}
-        <div className="mt-4 rounded-lg bg-yellow-900/40 p-4 text-xs text-yellow-200 font-mono border border-yellow-700">
-          <p className="font-bold text-yellow-300 mb-2">🔍 DEBUG DADOS DO MATCH:</p>
-          <pre className="whitespace-pre-wrap break-words text-yellow-100">{JSON.stringify(debugMatch, null, 2)}</pre>
-          <p className="mt-2 text-yellow-400 font-semibold">opponent renderizado: "{opponent}"</p>
-          <p className="text-yellow-400 font-semibold">opponentPhone renderizado: {opponentPhone || "null"}</p>
-          <div className="mt-3 border-t border-yellow-700 pt-2">
-            <p className="text-yellow-300 font-bold">📱 TESTE WHATSAPP:</p>
-            {opponentPhone && (
-              <a
-                href={`https://wa.me/${opponentPhone.replace(/\D/g, '')}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-yellow-200 underline"
-              >
-                Clique aqui para testar WhatsApp: wa.me/{opponentPhone.replace(/\D/g, '')}
-              </a>
-            )}
-            {!opponentPhone && (
-              <p className="text-yellow-500">❌ Sem telefone disponível</p>
-            )}
-          </div>
-        </div>
-
         <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-950/40 p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -240,10 +200,11 @@ export default function AthleteDashboard({
                 <p className="text-sm text-slate-400">
                   <span className="font-semibold text-white">Adversário:</span> {opponent}
                 </p>
-                {opponentPhone && (
+                {opponentPhone && <p className="text-sm text-slate-300">Telefone: {opponentPhone}</p>}
+                {opponentWhatsappUrl && (
                   <div className="flex items-center gap-2">
                     <a
-                      href={`https://wa.me/${opponentPhone.replace(/\D/g, '')}`}
+                      href={opponentWhatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 rounded-lg bg-green-600 hover:bg-green-700 px-4 py-2 font-semibold text-white transition"
@@ -252,10 +213,17 @@ export default function AthleteDashboard({
                       <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.272-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.67-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.076 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421-7.403h-.004a9.87 9.87 0 00-9.746 9.798c0 2.734.744 5.413 2.176 7.732L2.07 23.994l8.351-2.187c2.267 1.237 4.834 1.891 7.422 1.891 5.582 0 10.324-4.629 10.324-10.296 0-2.757-.704-5.367-2.04-7.646a9.847 9.847 0 00-9.258-5.159z" />
                       </svg>
-                      WhatsApp: {opponentPhone}
+                      Abrir WhatsApp
                     </a>
                   </div>
                 )}
+                {contactError ? (
+                  <p className="text-sm text-amber-300">Não foi possível carregar todos os dados de contato do adversário.</p>
+                ) : !opponentPhone ? (
+                  <p className="text-sm text-slate-400">Telefone do adversário não cadastrado.</p>
+                ) : !opponentWhatsappUrl ? (
+                  <p className="text-sm text-amber-300">Telefone inválido para abrir o WhatsApp.</p>
+                ) : null}
               </div>
             )
           ) : isLicensedWithoutMatch ? (
@@ -272,7 +240,7 @@ export default function AthleteDashboard({
 
         {!isBye && !isLicensedWithoutMatch && (
           <section className="mt-8">
-            <QuickMatchResult />
+            <QuickMatchResult dashboardMatchId={match?.id} dashboardOpponent={opponent} dashboardPhone={opponentPhone ?? null} />
           </section>
         )}
 

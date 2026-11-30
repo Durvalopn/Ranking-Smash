@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { whatsappUrl } from "@/lib/whatsapp";
 
 type Match = {
   id: string;
@@ -22,12 +23,20 @@ type Match = {
 type Athlete = { id: string; user_id: string; current_class: number; status: string };
 type Round = { id: string; round_number: number; status: string };
 type Season = { id: string; name: string; year: number; status: string };
-type Profile = { id: string; full_name: string | null; phone: string | null; email?: string };
+type Profile = { full_name: string | null };
 
 const editableStatuses = ["scheduled", "pending", "awaiting_result", "contested", "result_submitted", "completed", "walkover"];
 const savedStatuses = ["result_submitted", "completed", "walkover"];
 
-export default function QuickMatchResult() {
+export default function QuickMatchResult({
+  dashboardMatchId,
+  dashboardOpponent,
+  dashboardPhone,
+}: {
+  dashboardMatchId?: string;
+  dashboardOpponent: string;
+  dashboardPhone: string | null;
+}) {
   const db = createClient() as any;
   const [match, setMatch] = useState<Match | null>(null);
   const [athlete, setAthlete] = useState<Athlete | null>(null);
@@ -117,39 +126,29 @@ export default function QuickMatchResult() {
       const m = (matchesData[0] as unknown) as Match;
       setMatch(m);
 
-      // Load opponent name and phone
-      if (m.athlete_two_id) {
+      setOpponentName("Adversário");
+      setOpponentPhone(null);
+      if (m.id === dashboardMatchId) {
+        setOpponentName(dashboardOpponent);
+        setOpponentPhone(dashboardPhone);
+      } else if (m.athlete_two_id) {
         const opponentId = m.athlete_one_id === currentAthlete.id ? m.athlete_two_id : m.athlete_one_id;
-        console.log("Loading opponent:", opponentId);
-        
-        const { data: opponentAthlete } = await db
+        const { data: opponentAthlete, error: opponentError } = await db
           .from("athletes")
           .select("user_id")
           .eq("id", opponentId)
           .maybeSingle();
 
-        console.log("Opponent athlete:", opponentAthlete);
-
+        if (opponentError) throw opponentError;
         const opponent = opponentAthlete as unknown as { user_id: string } | null;
         if (opponent?.user_id) {
-          const { data: profile } = (await db
+          const { data: profile, error: profileError } = await db
             .from("profiles")
-            .select("full_name,phone,email")
+            .select("full_name")
             .eq("id", opponent.user_id)
-            .maybeSingle()) as unknown as { data: Profile | null };
-
-          console.log("Opponent profile:", profile);
-
-          if (profile) {
-            const name = profile.full_name || profile.email?.split("@")[0] || "Adversário";
-            setOpponentName(name);
-            console.log("Set opponent name:", name);
-            
-            if (profile.phone) {
-              setOpponentPhone(profile.phone);
-              console.log("Set opponent phone:", profile.phone);
-            }
-          }
+            .maybeSingle();
+          if (profileError) throw profileError;
+          setOpponentName((profile as Profile | null)?.full_name?.trim() || "Adversário");
         }
       }
 
@@ -163,6 +162,7 @@ export default function QuickMatchResult() {
       setOpponentGames(String(first ? m.athlete_two_games ?? 0 : m.athlete_one_games ?? 0));
     } catch (err) {
       console.error("Error loading match:", err);
+      setError("Não foi possível carregar todos os dados do confronto.");
     } finally {
       setLoading(false);
     }
@@ -283,6 +283,7 @@ export default function QuickMatchResult() {
   }
 
   const canEdit = round.status === "open" && editableStatuses.includes(match.status);
+  const opponentWhatsappUrl = whatsappUrl(opponentPhone);
   const scoreEnabled = canEdit && resultType === "normal";
   const hasSaved =
     savedStatuses.includes(match.status) ||
@@ -300,9 +301,9 @@ export default function QuickMatchResult() {
             <p className="text-sm text-slate-300">
               Você <span className="text-slate-500">vs.</span> <span className="font-semibold text-white">{opponentName}</span>
             </p>
-            {opponentPhone && (
+            {opponentWhatsappUrl && (
               <a
-                href={`https://wa.me/${opponentPhone.replace(/\D/g, "")}`}
+                href={opponentWhatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-2 inline-flex items-center gap-2 rounded-lg bg-green-500/15 px-3 py-2 text-xs text-green-400 hover:bg-green-500/25 hover:text-green-300 transition"
