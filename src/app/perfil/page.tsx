@@ -2,10 +2,9 @@ import Link from "next/link";
 import Navigation from "@/components/Navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = {
-  title: "Meu perfil",
-  description: "Visualize e edite seus dados de atleta no Ranking Smash.",
-};
+export const metadata = { title: "Meu perfil", description: "Visualize e edite seus dados de atleta no Ranking Smash.", };
+
+export const dynamic = "force-dynamic";
 
 type ProfileRecord = { full_name: string | null };
 
