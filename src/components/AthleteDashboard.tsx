@@ -95,7 +95,7 @@ export default function AthleteDashboard({
   }
 
   const match = matches[0];
-  const userIsFirst = Boolean(match && (!athleteId || match.athlete_one_id === athleteId));
+  const userIsFirst = Boolean(match && athleteId && match.athlete_one_id === athleteId);
   const isBye = Boolean(match && !match.athlete_two_id);
   const isLicensedWithoutMatch = !match && status === "licensed";
   const opponent = match?.athlete_two_id
