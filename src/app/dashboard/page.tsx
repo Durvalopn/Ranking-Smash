@@ -91,95 +91,48 @@ export default async function DashboardPage() {
   console.log("🔍 DASHBOARD - CurrentMatches:", currentMatches.length);
   console.log("🔍 DASHBOARD - CurrentMatches raw:", JSON.stringify(currentMatches, null, 2));
 
-  // Initialize with default values
+  // Load all athletes and profiles (como a Classificação faz)
+  const { data: allAthletesData } = await supabase.from("athletes").select("id,user_id,status");
+  const { data: allProfilesData } = await supabase.from("profiles").select("id,full_name,phone,email");
+  
+  const allAthletes = (allAthletesData ?? []) as Array<{ id: string; user_id: string; status: string }>;
+  const allProfiles = (allProfilesData ?? []) as Array<{ id: string; full_name: string | null; phone: string | null; email: string | null }>;
+  
+  // Criar mapas como a Classificação faz
+  const profileMap = new Map<string, { id: string; full_name: string | null; phone: string | null; email: string | null }>();
+  for (const p of allProfiles) {
+    profileMap.set(p.id, p);
+  }
+  
+  const namesMap = new Map<string, string>();
+  for (const a of allAthletes) {
+    const prof = profileMap.get(a.user_id);
+    namesMap.set(a.id, prof?.full_name ?? "Atleta");
+  }
+  
+  const phonesMap = new Map<string, string | null>();
+  for (const a of allAthletes) {
+    const prof = profileMap.get(a.user_id);
+    const phone = prof?.phone?.trim() || null;
+    phonesMap.set(a.id, phone);
+  }
+
+  console.log("🔍 DASHBOARD - Estratégia Classificação:");
+  console.log("  - Todos os athletes carregados:", allAthletes.length);
+  console.log("  - Todos os profiles carregados:", allProfiles.length);
+  console.log("  - namesMap size:", namesMap.size);
+  console.log("  - phonesMap size:", phonesMap.size);
+
+  // Usar mapas para populate matches
   let dashboardMatches: any[] = currentMatches.map(m => ({
     ...m,
-    athlete_one_name: "Você",
-    athlete_two_name: "Adversário",
-    athlete_one_phone: null as string | null,
-    athlete_two_phone: null as string | null,
+    athlete_one_name: namesMap.get(m.athlete_one_id) ?? "Atleta",
+    athlete_two_name: m.athlete_two_id ? namesMap.get(m.athlete_two_id) ?? "Atleta" : "Adversário",
+    athlete_one_phone: phonesMap.get(m.athlete_one_id) ?? null,
+    athlete_two_phone: m.athlete_two_id ? phonesMap.get(m.athlete_two_id) ?? null : null,
   }));
 
-  // Load opponent details
-  if (currentMatches.length > 0) {
-    console.log("🔍 DASHBOARD - Carregando details de currentMatches...");
-    const athleteIds = [...new Set(currentMatches.flatMap(m => [m.athlete_one_id, m.athlete_two_id].filter(Boolean)))];
-    console.log("🔍 DASHBOARD - athleteIds únicos:", athleteIds);
-
-    if (athleteIds.length > 0) {
-      const { data: athletesData } = await supabase.from("athletes").select("id,user_id").in("id", athleteIds);
-      const athletes_list = (athletesData ?? []) as OpponentAthlete[];
-      console.log("🔍 DASHBOARD - Athletes carregados:", athletes_list.length, athletes_list);
-
-      if (athletes_list.length > 0) {
-        const userIds = athletes_list.map(a => a.user_id).filter(Boolean);
-        console.log("🔍 DASHBOARD - userIds a carregar profiles:", userIds);
-        
-        const { data: profileData } = userIds.length > 0
-          ? await supabase.from("profiles").select("id,full_name,phone,email").in("id", userIds)
-          : { data: [] };
-
-        const profiles_list = (profileData ?? []) as OpponentProfile[];
-        console.log("🔍 DASHBOARD - Profiles carregados:", profiles_list.length, profiles_list);
-        
-        const profilesByUserId = new Map(profiles_list.map(p => [p.id, p]));
-
-        dashboardMatches = currentMatches.map(m => {
-          const athlete1 = athletes_list.find(a => a.id === m.athlete_one_id);
-          const athlete2 = athletes_list.find(a => a.id === m.athlete_two_id);
-          const profile1 = athlete1 ? profilesByUserId.get(athlete1.user_id) : null;
-          const profile2 = athlete2 ? profilesByUserId.get(athlete2.user_id) : null;
-
-          const getName = (profile: OpponentProfile | null | undefined) => {
-            if (profile?.full_name && profile.full_name.trim()) return profile.full_name;
-            if (profile?.email) return profile.email.split("@")[0];
-            return "Atleta";
-          };
-
-          const getPhone = (profile: OpponentProfile | null | undefined) => {
-            if (profile?.phone && profile.phone.trim()) return profile.phone;
-            return null;
-          };
-
-          console.log("🔍 DASHBOARD - Processando match:", {
-            match_id: m.id,
-            athlete_one_id: m.athlete_one_id,
-            athlete_one: athlete1,
-            profile1: profile1,
-            profile1_full_name: profile1?.full_name,
-            profile1_email: profile1?.email,
-            profile1_phone: profile1?.phone,
-            athlete_one_name_final: profile1 ? getName(profile1) : "Atleta",
-            athlete_one_phone_final: profile1 ? getPhone(profile1) : null,
-            athlete_two_id: m.athlete_two_id,
-            athlete_two: athlete2,
-            profile2: profile2,
-            profile2_full_name: profile2?.full_name,
-            profile2_email: profile2?.email,
-            profile2_phone: profile2?.phone,
-            athlete_two_name_final: profile2 ? getName(profile2) : "Atleta",
-            athlete_two_phone_final: profile2 ? getPhone(profile2) : null,
-          });
-
-          return {
-            ...m,
-            athlete_one_name: profile1 ? getName(profile1) : "Atleta",
-            athlete_two_name: profile2 ? getName(profile2) : "Atleta",
-            athlete_one_phone: profile1 ? getPhone(profile1) : null,
-            athlete_two_phone: profile2 ? getPhone(profile2) : null,
-          };
-        });
-
-        console.log("🔍 DASHBOARD - dashboardMatches final:", JSON.stringify(dashboardMatches, null, 2));
-      } else {
-        console.log("⚠️ DASHBOARD - Nenhum athlete encontrado");
-      }
-    } else {
-      console.log("⚠️ DASHBOARD - Nenhum athleteId encontrado");
-    }
-  } else {
-    console.log("⚠️ DASHBOARD - currentMatches.length = 0");
-  }
+  console.log("🔍 DASHBOARD - Matches finais:", JSON.stringify(dashboardMatches, null, 2));
 
   return (
     <>
