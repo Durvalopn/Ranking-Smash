@@ -194,6 +194,22 @@ export default function AthleteDashboard({
           <pre className="whitespace-pre-wrap break-words text-yellow-100">{JSON.stringify(debugMatch, null, 2)}</pre>
           <p className="mt-2 text-yellow-400 font-semibold">opponent renderizado: "{opponent}"</p>
           <p className="text-yellow-400 font-semibold">opponentPhone renderizado: {opponentPhone || "null"}</p>
+          <div className="mt-3 border-t border-yellow-700 pt-2">
+            <p className="text-yellow-300 font-bold">📱 TESTE WHATSAPP:</p>
+            {opponentPhone && (
+              <a
+                href={`https://wa.me/${opponentPhone.replace(/\D/g, '')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-yellow-200 underline"
+              >
+                Clique aqui para testar WhatsApp: wa.me/{opponentPhone.replace(/\D/g, '')}
+              </a>
+            )}
+            {!opponentPhone && (
+              <p className="text-yellow-500">❌ Sem telefone disponível</p>
+            )}
+          </div>
         </div>
 
         <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-950/40 p-5">
