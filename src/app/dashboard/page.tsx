@@ -50,7 +50,10 @@ export default async function DashboardPage() {
   const seasons = (seasonData ?? []) as Season[];
   const season = seasons.find(s => s.status === "open") ?? seasons[0];
 
+  console.log("🔍 DASHBOARD DEBUG - Season:", season?.id, "Status:", season?.status);
+
   if (!season || !athlete) {
+    console.log("⚠️ DASHBOARD - Sem season ou athlete, retornando com matches vazio");
     return (
       <>
         <Navigation />
@@ -79,6 +82,12 @@ export default async function DashboardPage() {
   const currentRound = rounds.find(r => r.status === "open") ?? rounds[rounds.length - 1];
   const currentMatches = currentRound ? matches.filter(m => m.round_id === currentRound.id) : [];
 
+  console.log("🔍 DASHBOARD - Rounds carregados:", rounds.length);
+  console.log("🔍 DASHBOARD - Matches carregados:", matches.length);
+  console.log("🔍 DASHBOARD - CurrentRound:", currentRound?.id, currentRound?.round_number, currentRound?.status);
+  console.log("🔍 DASHBOARD - CurrentMatches:", currentMatches.length);
+  console.log("🔍 DASHBOARD - CurrentMatches raw:", JSON.stringify(currentMatches, null, 2));
+
   // Initialize with default values
   let dashboardMatches: any[] = currentMatches.map(m => ({
     ...m,
@@ -90,19 +99,26 @@ export default async function DashboardPage() {
 
   // Load opponent details
   if (currentMatches.length > 0) {
+    console.log("🔍 DASHBOARD - Carregando details de currentMatches...");
     const athleteIds = [...new Set(currentMatches.flatMap(m => [m.athlete_one_id, m.athlete_two_id].filter(Boolean)))];
+    console.log("🔍 DASHBOARD - athleteIds únicos:", athleteIds);
 
     if (athleteIds.length > 0) {
       const { data: athletesData } = await supabase.from("athletes").select("id,user_id").in("id", athleteIds);
       const athletes_list = (athletesData ?? []) as OpponentAthlete[];
+      console.log("🔍 DASHBOARD - Athletes carregados:", athletes_list.length, athletes_list);
 
       if (athletes_list.length > 0) {
         const userIds = athletes_list.map(a => a.user_id).filter(Boolean);
+        console.log("🔍 DASHBOARD - userIds a carregar profiles:", userIds);
+        
         const { data: profileData } = userIds.length > 0
           ? await supabase.from("profiles").select("id,full_name,phone,email").in("id", userIds)
           : { data: [] };
 
         const profiles_list = (profileData ?? []) as OpponentProfile[];
+        console.log("🔍 DASHBOARD - Profiles carregados:", profiles_list.length, profiles_list);
+        
         const profilesByUserId = new Map(profiles_list.map(p => [p.id, p]));
 
         dashboardMatches = currentMatches.map(m => {
@@ -117,11 +133,16 @@ export default async function DashboardPage() {
             return "Adversário";
           };
 
-          console.log("DEBUG dashboard:", {
+          console.log("🔍 DASHBOARD - Processando match:", {
             match_id: m.id,
-            athleteId: athlete.id,
-            athlete_one: { id: m.athlete_one_id, profile: profile1 },
-            athlete_two: { id: m.athlete_two_id, profile: profile2 },
+            athlete_one_id: m.athlete_one_id,
+            athlete_one: athlete1,
+            profile1: profile1,
+            athlete_one_name_final: profile1 ? getName(profile1) : "Atleta 1",
+            athlete_two_id: m.athlete_two_id,
+            athlete_two: athlete2,
+            profile2: profile2,
+            athlete_two_name_final: profile2 ? getName(profile2) : "Atleta 2",
           });
 
           return {
@@ -132,8 +153,16 @@ export default async function DashboardPage() {
             athlete_two_phone: profile2?.phone ?? null,
           };
         });
+
+        console.log("🔍 DASHBOARD - dashboardMatches final:", JSON.stringify(dashboardMatches, null, 2));
+      } else {
+        console.log("⚠️ DASHBOARD - Nenhum athlete encontrado");
       }
+    } else {
+      console.log("⚠️ DASHBOARD - Nenhum athleteId encontrado");
     }
+  } else {
+    console.log("⚠️ DASHBOARD - currentMatches.length = 0");
   }
 
   return (
