@@ -85,11 +85,15 @@ export default async function DashboardPage() {
   const currentRound = rounds.find(r => r.status === "open") ?? rounds[rounds.length - 1];
   const currentMatches = currentRound ? matches.filter(m => m.round_id === currentRound.id) : [];
 
-  console.log("🔍 DASHBOARD - Rounds carregados:", rounds.length);
+  console.log("🔍 DASHBOARD - Athlete ID:", athlete.id);
+  console.log("🔍 DASHBOARD - Rounds carregados:", rounds.length, "Rounds:", rounds.map(r => ({ id: r.id, number: r.round_number, status: r.status })));
   console.log("🔍 DASHBOARD - Matches carregados:", matches.length);
-  console.log("🔍 DASHBOARD - CurrentRound:", currentRound?.id, currentRound?.round_number, currentRound?.status);
+  console.log("🔍 DASHBOARD - Matches raw:", matches.map(m => ({ id: m.id, round_id: m.round_id, athlete_one_id: m.athlete_one_id, athlete_two_id: m.athlete_two_id })));
+  console.log("🔍 DASHBOARD - CurrentRound:", currentRound?.id, "Number:", currentRound?.round_number, "Status:", currentRound?.status);
   console.log("🔍 DASHBOARD - CurrentMatches:", currentMatches.length);
-  console.log("🔍 DASHBOARD - CurrentMatches raw:", JSON.stringify(currentMatches, null, 2));
+  if (currentMatches.length > 0) {
+    console.log("🔍 DASHBOARD - CurrentMatches raw:", JSON.stringify(currentMatches, null, 2));
+  }
 
   // Load all athletes and profiles (como a Classificação faz)
   const { data: allAthletesData } = await supabase.from("athletes").select("id,user_id,status");
