@@ -112,13 +112,22 @@ export default function AthleteDashboard({
   // Debug: render raw match data
   const debugMatch = match ? {
     id: match.id,
+    athleteId: athleteId,
+    userIsFirst: userIsFirst,
     athlete_one_id: match.athlete_one_id,
     athlete_one_name: match.athlete_one_name,
+    athlete_one_phone: match.athlete_one_phone,
     athlete_two_id: match.athlete_two_id,
     athlete_two_name: match.athlete_two_name,
-    athlete_one_phone: match.athlete_one_phone,
     athlete_two_phone: match.athlete_two_phone,
-  } : null;
+    calculated_opponent: opponent,
+    calculated_opponentPhone: opponentPhone,
+  } : {
+    hasMatches: Boolean(matches && matches.length > 0),
+    matchesLength: matches?.length ?? 0,
+    athleteId: athleteId,
+    message: "Nenhum match encontrado"
+  };
 
   return (
     <main className="page-container py-10">
@@ -179,13 +188,13 @@ export default function AthleteDashboard({
         {message && <div className="mt-4 rounded-lg bg-emerald-500/10 p-3 text-sm text-emerald-300">{message}</div>}
         {error && <div className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-300">{error}</div>}
 
-        {/* DEBUG: Show raw match data */}
-        {debugMatch && (
-          <div className="mt-4 rounded-lg bg-slate-900 p-3 text-xs text-slate-300 font-mono">
-            <p className="font-semibold text-slate-200">DEBUG Match Data:</p>
-            <pre>{JSON.stringify(debugMatch, null, 2)}</pre>
-          </div>
-        )}
+        {/* DEBUG: Show raw match data - ALWAYS VISIBLE */}
+        <div className="mt-4 rounded-lg bg-yellow-900/40 p-4 text-xs text-yellow-200 font-mono border border-yellow-700">
+          <p className="font-bold text-yellow-300 mb-2">🔍 DEBUG DADOS DO MATCH:</p>
+          <pre className="whitespace-pre-wrap break-words text-yellow-100">{JSON.stringify(debugMatch, null, 2)}</pre>
+          <p className="mt-2 text-yellow-400 font-semibold">opponent renderizado: "{opponent}"</p>
+          <p className="text-yellow-400 font-semibold">opponentPhone renderizado: {opponentPhone || "null"}</p>
+        </div>
 
         <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-950/40 p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
