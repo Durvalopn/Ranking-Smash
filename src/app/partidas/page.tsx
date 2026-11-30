@@ -4,12 +4,14 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Navigation from "@/components/Navigation";
 import { createClient } from "@/lib/supabase/client";
+import { loadMatchProfiles } from "@/lib/match-profiles";
 
 type Season={id:string;name:string;year:number;status:string;season_type:string|null;created_at?:string};
 type Round={id:string;season_id:string;round_number:number;name:string;status:string};
 type Match={id:string;season_id:string;round_id:string;class_number:number;athlete_one_id:string;athlete_two_id:string|null;status:string;result_type:string|null;athlete_one_sets:number|null;athlete_two_sets:number|null;athlete_one_games:number|null;athlete_two_games:number|null;athlete_one_points:number|null;athlete_two_points:number|null;winner_athlete_id:string|null;draw_order:number|null};
 type Athlete={id:string;user_id:string};
-type Profile={id:string;full_name:string|null;phone:string|null};
+type Profile={id:string;full_name:string|null};
+type ProfilePhone={id:string;phone:string|null};
 type Group={label:string;matches:Match[]};
 type RoundGroup={round:Round;groups:Group[]};
 type SeasonGroup={season:Season;rounds:RoundGroup[]};
@@ -115,10 +117,15 @@ export default function PartidasPage(){
    let phoneMap:Record<string,string|null>={};
    if(ids.length){
     const athletes=await supabase.from("athletes").select("id,user_id").in("id",ids);
+    if(!mounted)return;
+    if(athletes.error){console.error("Erro ao carregar atletas das partidas:",athletes.error);setError("Não foi possível carregar os nomes dos atletas.");setLoading(false);return}
     const userIds=(athletes.data??[]).map((a:Athlete)=>a.user_id);
-    const profiles=userIds.length?await supabase.from("profiles").select("id,full_name,phone").in("id",userIds):{data:[]};
+    const {profiles,phones}=userIds.length?await loadMatchProfiles(supabase,userIds):{profiles:{data:[],error:null},phones:{data:[],error:null}};
+    if(!mounted)return;
+    if(profiles.error){console.error("Erro ao carregar nomes das partidas:",profiles.error);setError("Não foi possível carregar os nomes dos atletas.");setLoading(false);return}
+    if(phones.error)console.error("Erro ao carregar telefones das partidas:",phones.error);
     const profileMap=Object.fromEntries(((profiles.data??[])as Profile[]).map(p=>[p.id,p.full_name??"Atleta"]));
-    const phoneProfileMap=Object.fromEntries(((profiles.data??[])as Profile[]).map(p=>[p.id,p.phone]));
+    const phoneProfileMap=Object.fromEntries(((phones.data??[])as ProfilePhone[]).map(p=>[p.id,p.phone]));
     for(const athlete of (athletes.data??[])as Athlete[]){
      map[athlete.id]=profileMap[athlete.user_id]??"Atleta";
      phoneMap[athlete.id]=phoneProfileMap[athlete.user_id]??null;
