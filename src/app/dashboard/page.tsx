@@ -5,6 +5,9 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Dashboard", description: "Acompanhe seus confrontos, resultados e classificação." };
 
+// Disable cache to ensure fresh data
+export const revalidate = 0;
+
 type Profile = { full_name: string | null; email?: string };
 type Athlete = { id: string; user_id: string; current_class: number | null; status: string };
 type Season = { id: string; name: string; year: number; status: string; rounds_count: number };
