@@ -131,9 +131,14 @@ export default async function DashboardPage() {
           const profile2 = athlete2 ? profilesByUserId.get(athlete2.user_id) : null;
 
           const getName = (profile: OpponentProfile | null | undefined) => {
-            if (profile?.full_name) return profile.full_name;
+            if (profile?.full_name && profile.full_name.trim()) return profile.full_name;
             if (profile?.email) return profile.email.split("@")[0];
-            return "Adversário";
+            return "Atleta";
+          };
+
+          const getPhone = (profile: OpponentProfile | null | undefined) => {
+            if (profile?.phone && profile.phone.trim()) return profile.phone;
+            return null;
           };
 
           console.log("🔍 DASHBOARD - Processando match:", {
@@ -141,19 +146,27 @@ export default async function DashboardPage() {
             athlete_one_id: m.athlete_one_id,
             athlete_one: athlete1,
             profile1: profile1,
-            athlete_one_name_final: profile1 ? getName(profile1) : "Atleta 1",
+            profile1_full_name: profile1?.full_name,
+            profile1_email: profile1?.email,
+            profile1_phone: profile1?.phone,
+            athlete_one_name_final: profile1 ? getName(profile1) : "Atleta",
+            athlete_one_phone_final: profile1 ? getPhone(profile1) : null,
             athlete_two_id: m.athlete_two_id,
             athlete_two: athlete2,
             profile2: profile2,
-            athlete_two_name_final: profile2 ? getName(profile2) : "Atleta 2",
+            profile2_full_name: profile2?.full_name,
+            profile2_email: profile2?.email,
+            profile2_phone: profile2?.phone,
+            athlete_two_name_final: profile2 ? getName(profile2) : "Atleta",
+            athlete_two_phone_final: profile2 ? getPhone(profile2) : null,
           });
 
           return {
             ...m,
-            athlete_one_name: profile1 ? getName(profile1) : "Atleta 1",
-            athlete_two_name: profile2 ? getName(profile2) : "Atleta 2",
-            athlete_one_phone: profile1?.phone ?? null,
-            athlete_two_phone: profile2?.phone ?? null,
+            athlete_one_name: profile1 ? getName(profile1) : "Atleta",
+            athlete_two_name: profile2 ? getName(profile2) : "Atleta",
+            athlete_one_phone: profile1 ? getPhone(profile1) : null,
+            athlete_two_phone: profile2 ? getPhone(profile2) : null,
           };
         });
 
