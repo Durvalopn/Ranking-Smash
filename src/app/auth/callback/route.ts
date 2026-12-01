@@ -41,6 +41,16 @@ function getSafeRedirectPath(value: string | null): string {
   }
 }
 
+function createSuccessUrl(
+  request: NextRequest,
+  successMessage: string,
+  redirectPath: string,
+): URL {
+  const url = new URL(redirectPath, request.nextUrl.origin);
+  url.searchParams.set("mensagem", successMessage);
+  return url;
+}
+
 function createErrorUrl(
   request: NextRequest,
   errorCode: string,
@@ -128,5 +138,13 @@ export async function GET(request: NextRequest) {
     return errorResponse;
   }
 
-  return response;
+  if (isRecoveryFlow) {
+    return response;
+  }
+
+  const successUrl = createSuccessUrl(request, "email-confirmado", safeRedirectPath);
+  const successResponse = NextResponse.redirect(successUrl);
+  successResponse.headers.set("Cache-Control", "no-store");
+  copyCookies(response, successResponse);
+  return successResponse;
 }

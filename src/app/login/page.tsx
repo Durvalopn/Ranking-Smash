@@ -56,6 +56,20 @@ function translateAuthError(message: string): string {
   return "Não foi possível entrar. Confira os dados e tente novamente.";
 }
 
+function getCallbackErrorMessage(code: string | null): string {
+  switch (code) {
+    case "link_invalido":
+      return "O link de confirmação é inválido ou expirou. Solicite um novo e-mail de confirmação.";
+    case "codigo_ausente":
+    case "codigo_invalido_ou_expirado":
+      return "Não foi possível validar o link de confirmação. Solicite um novo e-mail.";
+    case "configuracao_indisponivel":
+      return "O serviço de autenticação está indisponível no momento.";
+    default:
+      return "";
+  }
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const [supabase] = useState(() => createClient());
@@ -73,8 +87,13 @@ export default function LoginPage() {
     async function checkCurrentSession() {
       const params = new URLSearchParams(window.location.search);
       const message = params.get("mensagem");
+      const errorCode = params.get("erro");
+      
       if (message === "senha-alterada") setInformationMessage("Senha alterada com sucesso. Entre com sua nova senha.");
       if (message === "email-confirmado") setInformationMessage("E-mail confirmado com sucesso. Você já pode entrar.");
+      
+      const callbackError = getCallbackErrorMessage(errorCode);
+      if (callbackError) setErrorMessage(callbackError);
 
       const { data: { session } } = await supabase.auth.getSession();
       if (!isMounted) return;
