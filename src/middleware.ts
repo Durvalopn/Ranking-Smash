@@ -3,7 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import type { Database } from "@/types/database";
 
 const ADMIN_EMAIL = "eng.durvalneto@gmail.com";
-const AUTH_ROUTES = ["/login", "/cadastro", "/esqueci-minha-senha"];
+const AUTH_ROUTES = ["/login", "/cadastro", "/esqueci-minha-senha", "/redefinir-senha"];
 const PROTECTED_ROUTES = ["/dashboard", "/perfil", "/partidas", "/classificacao", "/notificacoes", "/historico"];
 const ADMIN_ROUTES = ["/admin"];
 
