@@ -158,43 +158,43 @@ export default function AdminResultsPage() {
       <main className="page-container py-10">
         <div className="mx-auto max-w-5xl">
           <Link href="/admin" className="text-sm text-emerald-400">← Voltar à administração</Link>
-          <h1 className="mt-4 text-3xl font-bold text-white">Corrigir resultados</h1>
-          <p className="mt-2 text-slate-400">
+          <h1 className="mt-4 text-3xl font-bold text-green-900">Corrigir resultados</h1>
+          <p className="mt-2 text-green-600">
             Selecione uma partida para ajustar o resultado. Rodadas encerradas podem ser corrigidas enquanto a temporada não estiver encerrada.
           </p>
 
           {!authorized && loading ? (
-            <p className="mt-8 text-slate-400">Verificando acesso...</p>
+            <p className="mt-8 text-green-600">Verificando acesso...</p>
           ) : error ? (
             <p className="mt-8 rounded-lg bg-red-500/10 p-4 text-red-300">{error}</p>
           ) : !seasons.length ? (
-            <p className="mt-8 rounded-lg bg-slate-900 p-4 text-slate-400">Não há temporadas abertas para correção.</p>
+            <p className="mt-8 rounded-lg bg-green-50 p-4 text-green-600">Não há temporadas abertas para correção.</p>
           ) : (
             <>
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                <label className="text-sm text-slate-300">
+                <label className="text-sm text-green-700">
                   Temporada
-                  <select value={seasonId} onChange={(event) => setSeasonId(event.target.value)} className="mt-2 block w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-white">
+                  <select value={seasonId} onChange={(event) => setSeasonId(event.target.value)} className="mt-2 block w-full rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-green-900">
                     {seasons.map((season) => <option key={season.id} value={season.id}>{season.name} {season.year}</option>)}
                   </select>
                 </label>
-                <label className="text-sm text-slate-300">
+                <label className="text-sm text-green-700">
                   Rodada
-                  <select value={roundId} onChange={(event) => setRoundId(event.target.value)} className="mt-2 block w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-white">
+                  <select value={roundId} onChange={(event) => setRoundId(event.target.value)} className="mt-2 block w-full rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-green-900">
                     {rounds.map((round) => <option key={round.id} value={round.id}>Rodada {round.round_number} · {round.status === "closed" ? "Encerrada" : "Aberta"}</option>)}
                   </select>
                 </label>
               </div>
 
               {loading ? (
-                <p className="mt-8 text-slate-400">Carregando partidas...</p>
+                <p className="mt-8 text-green-600">Carregando partidas...</p>
               ) : !selectedRound || !selectedSeason ? (
-                <p className="mt-8 text-slate-400">Não há rodadas disponíveis nesta temporada.</p>
+                <p className="mt-8 text-green-600">Não há rodadas disponíveis nesta temporada.</p>
               ) : (
-                <section className="mt-6 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70">
-                  <div className="border-b border-slate-800 p-4">
-                    <h2 className="font-semibold text-white">{selectedSeason.name} {selectedSeason.year} · Rodada {selectedRound.round_number}</h2>
-                    <p className="mt-1 text-sm text-slate-400">{roundMatches.length} partida(s)</p>
+                <section className="mt-6 overflow-hidden rounded-2xl border border-green-200 bg-green-50/70">
+                  <div className="border-b border-green-200 p-4">
+                    <h2 className="font-semibold text-green-900">{selectedSeason.name} {selectedSeason.year} · Rodada {selectedRound.round_number}</h2>
+                    <p className="mt-1 text-sm text-green-600">{roundMatches.length} partida(s)</p>
                   </div>
                   <div className="divide-y divide-slate-800">
                     {roundMatches.map((match) => {
@@ -202,15 +202,15 @@ export default function AdminResultsPage() {
                       return (
                         <div key={match.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                           <div>
-                            <p className="font-medium text-white">
+                            <p className="font-medium text-green-900">
                               {names[match.athlete_one_id] ?? "Atleta"} × {match.athlete_two_id ? names[match.athlete_two_id] ?? "Atleta" : "BYE"}
                             </p>
-                            <p className="mt-1 text-sm text-slate-400">
+                            <p className="mt-1 text-sm text-green-600">
                               {className(match.class_number)} · {bye ? "BYE · 7 pontos" : match.winner_athlete_id ? `${match.athlete_one_points ?? 0} × ${match.athlete_two_points ?? 0} pontos` : "Aguardando resultado"}
                             </p>
                           </div>
                           {bye ? (
-                            <span className="text-xs text-slate-500">BYE não editável como resultado de partida</span>
+                            <span className="text-xs text-green-500">BYE não editável como resultado de partida</span>
                           ) : (
                             <Link href={`/admin/resultados/${match.id}`} className="rounded-lg border border-emerald-500/40 px-4 py-2 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/10">
                               Corrigir resultado

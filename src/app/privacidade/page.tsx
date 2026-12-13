@@ -10,7 +10,7 @@ export default function PrivacidadePage() {
     <main className="mx-auto min-h-screen max-w-3xl px-6 py-12 text-slate-900">
       <Link href="/cadastro" className="text-sm font-semibold text-emerald-700 hover:underline">Voltar ao cadastro</Link>
       <h1 className="mt-8 text-3xl font-bold">Política de Privacidade</h1>
-      <p className="mt-2 text-sm text-slate-600">Última atualização: 22 de outubro de 2026</p>
+      <p className="mt-2 text-sm text-green-700">Última atualização: 22 de outubro de 2026</p>
       <div className="mt-8 space-y-6 leading-7">
         <section><h2 className="text-xl font-semibold">1. Responsável</h2><p className="mt-2">O responsável pelo App Ranking Smash é Durval Neto. O aplicativo é destinado a usuários no Brasil.</p></section>
         <section><h2 className="text-xl font-semibold">2. Dados tratados</h2><p className="mt-2">Podem ser tratados nome, e-mail, data de nascimento, telefone, classe esportiva, dados de autenticação, temporadas, partidas, resultados, pontuações e classificações associados à conta, além de dados técnicos necessários ao funcionamento e à segurança.</p></section>

@@ -98,7 +98,7 @@ export default function EditarPerfilPage() {
   };
 
   if (loading) {
-    return <main className="page-container py-10 text-slate-300">Carregando perfil...</main>;
+    return <main className="page-container py-10 text-green-700">Carregando perfil...</main>;
   }
 
   return (
@@ -107,35 +107,35 @@ export default function EditarPerfilPage() {
         <Link href="/perfil" className="text-sm text-emerald-400 hover:text-emerald-300">
           ← Voltar ao perfil
         </Link>
-        <h1 className="mt-4 text-3xl font-bold text-white">Editar perfil</h1>
-        <p className="mt-2 text-slate-400">Corrija seus dados de atleta sem precisar acessar o Supabase.</p>
+        <h1 className="mt-4 text-3xl font-bold text-green-900">Editar perfil</h1>
+        <p className="mt-2 text-green-600">Corrija seus dados de atleta sem precisar acessar o Supabase.</p>
 
-        <form onSubmit={handleSubmit} className="mt-8 space-y-5 rounded-2xl border border-slate-800 bg-slate-900/70 p-6 shadow-xl">
+        <form onSubmit={handleSubmit} className="mt-8 space-y-5 rounded-2xl border border-green-200 bg-green-50/70 p-6 shadow-xl">
           {error && <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">{error}</div>}
           {success && <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-300">{success}</div>}
 
-          <label className="block text-sm text-slate-300">
+          <label className="block text-sm text-green-700">
             Nome completo
-            <input value={form.fullName} onChange={(event) => update("fullName", event.target.value)} required className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white outline-none focus:border-emerald-400" />
+            <input value={form.fullName} onChange={(event) => update("fullName", event.target.value)} required className="mt-2 w-full rounded-lg border border-green-300 bg-white px-3 py-2 text-green-900 outline-none focus:border-emerald-400" />
           </label>
 
-          <label className="block text-sm text-slate-300">
+          <label className="block text-sm text-green-700">
             Data de nascimento
-            <input type="date" value={form.birthDate} onChange={(event) => update("birthDate", event.target.value)} required className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white outline-none focus:border-emerald-400" />
+            <input type="date" value={form.birthDate} onChange={(event) => update("birthDate", event.target.value)} required className="mt-2 w-full rounded-lg border border-green-300 bg-white px-3 py-2 text-green-900 outline-none focus:border-emerald-400" />
           </label>
 
-          <label className="block text-sm text-slate-300">
+          <label className="block text-sm text-green-700">
             Telefone com DDD
-            <input value={form.phone} onChange={(event) => update("phone", event.target.value)} required className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white outline-none focus:border-emerald-400" />
+            <input value={form.phone} onChange={(event) => update("phone", event.target.value)} required className="mt-2 w-full rounded-lg border border-green-300 bg-white px-3 py-2 text-green-900 outline-none focus:border-emerald-400" />
           </label>
 
-          <label className="block text-sm text-slate-300">
+          <label className="block text-sm text-green-700">
             Sua classe
-            <select value={form.classNumber} disabled className="mt-2 w-full cursor-not-allowed rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white opacity-60">
+            <select value={form.classNumber} disabled className="mt-2 w-full cursor-not-allowed rounded-lg border border-green-300 bg-white px-3 py-2 text-green-900 opacity-60">
               <option value="">Selecione sua classe</option>
               {classes.map((item) => <option key={item} value={String(item)}>{item === 7 ? "Feminino" : `${item}ª Classe`}</option>)}
             </select>
-            <span className="mt-2 block text-xs text-slate-400">Somente o administrador pode alterar sua classe.</span>
+            <span className="mt-2 block text-xs text-green-600">Somente o administrador pode alterar sua classe.</span>
           </label>
 
           <button type="submit" disabled={saving} className="w-full rounded-lg bg-emerald-500 px-4 py-3 font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60">

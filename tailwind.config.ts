@@ -53,9 +53,9 @@ const config: Config = {
 
       backgroundImage: {
         "smash-gradient":
-          "linear-gradient(135deg, #052e16 0%, #14532d 45%, #0f172a 100%)",
+          "linear-gradient(135deg, #f0fdf4 0%, #dcfce7 45%, #e0f2fe 100%)",
         "court-gradient":
-          "linear-gradient(180deg, #15803d 0%, #14532d 100%)",
+          "linear-gradient(180deg, #22c55e 0%, #16a34a 100%)",
       },
 
       keyframes: {

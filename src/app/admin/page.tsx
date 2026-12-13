@@ -39,7 +39,7 @@ export default function AdminPage() {
         <div className="mx-auto max-w-6xl">
           <Link href="/dashboard" className="text-sm text-emerald-400">← Voltar ao dashboard</Link>
           {checking ? (
-            <p className="mt-8 text-slate-400">Verificando acesso...</p>
+            <p className="mt-8 text-green-600">Verificando acesso...</p>
           ) : !authorized ? (
             <section className="mt-8 rounded-2xl border border-red-500/30 bg-red-500/10 p-8 text-center">
               <h1 className="text-xl font-semibold text-red-200">Acesso negado</h1>
@@ -47,22 +47,22 @@ export default function AdminPage() {
             </section>
           ) : (
             <>
-              <h1 className="mt-4 text-3xl font-bold text-white">Administração</h1>
-              <p className="mt-2 text-slate-400">Crie temporadas, gere rodadas, lance resultados e aplique movimentações.</p>
-              <section className="mt-8 rounded-2xl border border-emerald-500/30 bg-slate-900/70 p-6">
+              <h1 className="mt-4 text-3xl font-bold text-green-900">Administração</h1>
+              <p className="mt-2 text-green-600">Crie temporadas, gere rodadas, lance resultados e aplique movimentações.</p>
+              <section className="mt-8 rounded-2xl border border-emerald-500/30 bg-green-50/70 p-6">
                 <p className="text-xs font-semibold uppercase tracking-wide text-emerald-300">Nova temporada regular</p>
-                <h2 className="mt-2 text-2xl font-bold text-white">Criar temporada</h2>
+                <h2 className="mt-2 text-2xl font-bold text-green-900">Criar temporada</h2>
                 <form onSubmit={createSeason} className="mt-5 grid gap-4 md:grid-cols-[minmax(0,1fr)_150px_180px_auto] md:items-end">
-                  <label className="text-sm text-slate-300">
+                  <label className="text-sm text-green-700">
                     Nome
                     <input
                       value={seasonName}
                       onChange={(event) => setSeasonName(event.target.value)}
                       placeholder="Ex.: Australian Open"
-                      className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                      className="mt-2 w-full rounded-lg border border-green-300 bg-white px-3 py-2 text-green-900"
                     />
                   </label>
-                  <label className="text-sm text-slate-300">
+                  <label className="text-sm text-green-700">
                     Ano
                     <input
                       type="number"
@@ -70,10 +70,10 @@ export default function AdminPage() {
                       max="2100"
                       value={seasonYear}
                       onChange={(event) => setSeasonYear(event.target.value)}
-                      className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                      className="mt-2 w-full rounded-lg border border-green-300 bg-white px-3 py-2 text-green-900"
                     />
                   </label>
-                  <label className="text-sm text-slate-300">
+                  <label className="text-sm text-green-700">
                     Rodadas
                     <input
                       type="number"
@@ -81,7 +81,7 @@ export default function AdminPage() {
                       max="100"
                       value={roundsCount}
                       onChange={(event) => setRoundsCount(event.target.value)}
-                      className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                      className="mt-2 w-full rounded-lg border border-green-300 bg-white px-3 py-2 text-green-900"
                     />
                   </label>
                   <button

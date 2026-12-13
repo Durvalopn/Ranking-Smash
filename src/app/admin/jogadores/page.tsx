@@ -291,8 +291,8 @@ export default function AdminPlayersPage() {
           <Link href="/admin" className="text-sm text-emerald-400">← Voltar à Administração</Link>
           <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-white">Jogadores</h1>
-              <p className="mt-2 text-slate-400">Atletas organizados por classe e participação na rodada vigente.</p>
+              <h1 className="text-3xl font-bold text-green-900">Jogadores</h1>
+              <p className="mt-2 text-green-600">Atletas organizados por classe e participação na rodada vigente.</p>
             </div>
             <div className="flex items-center gap-4">
               <button
@@ -301,18 +301,18 @@ export default function AdminPlayersPage() {
                 disabled={!authorized || loading}
                 aria-label="Atualizar jogadores"
                 title="Atualizar jogadores"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-slate-700 text-slate-300 transition hover:border-emerald-500 hover:text-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-green-300 text-green-700 transition hover:border-emerald-500 hover:text-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <RefreshCw size={17} className={loading ? "animate-spin" : ""} />
               </button>
-              <div className="text-right text-sm text-slate-400">
+              <div className="text-right text-sm text-green-600">
                 <p>{seasonLabel}</p>
                 <p>{roundLabel}</p>
               </div>
             </div>
           </div>
           {loading ? (
-            <p className="mt-8 text-slate-400">Carregando jogadores...</p>
+            <p className="mt-8 text-green-600">Carregando jogadores...</p>
           ) : !authorized ? (
             <p className="mt-8 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-red-300">Acesso permitido somente ao administrador.</p>
           ) : athleteLoadError ? (
@@ -321,17 +321,17 @@ export default function AdminPlayersPage() {
             <div className="mt-6">
               {actionError && <p className="mb-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-300">{actionError}</p>}
               {grouped.map(({ classNumber, athletes: classAthletes }) => (
-                <section key={classNumber} className="border-t border-slate-800 py-5">
+                <section key={classNumber} className="border-t border-green-200 py-5">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-semibold text-white">{classLabel(classNumber)}</h2>
-                    <span className="text-sm text-slate-500">{classAthletes.length}</span>
+                    <h2 className="text-lg font-semibold text-green-900">{classLabel(classNumber)}</h2>
+                    <span className="text-sm text-green-500">{classAthletes.length}</span>
                   </div>
                   {classAthletes.length === 0 ? (
-                    <p className="mt-3 text-sm text-slate-500">Nenhum jogador nesta classe.</p>
+                    <p className="mt-3 text-sm text-green-500">Nenhum jogador nesta classe.</p>
                   ) : (
                     <div className="mt-3 overflow-x-auto">
                       <table className="w-full min-w-[1180px] text-left text-sm">
-                        <thead className="text-xs uppercase text-slate-500">
+                        <thead className="text-xs uppercase text-green-500">
                           <tr>
                             <th className="py-2 pr-4">Nome</th>
                             <th className="py-2 pr-4">E-mail</th>
@@ -351,8 +351,8 @@ export default function AdminPlayersPage() {
                                 ? participates ? "Participa" : "Não sorteado"
                                 : "Sem rodada vigente";
                             return (
-                              <tr key={athlete.id} className="border-t border-slate-800 text-slate-300">
-                                <td className="py-3 pr-4 font-medium text-white">{athlete.name}</td>
+                              <tr key={athlete.id} className="border-t border-green-200 text-green-700">
+                                <td className="py-3 pr-4 font-medium text-green-900">{athlete.name}</td>
                                 <td className="py-3 pr-4">{athlete.email || "E-mail indisponível"}</td>
                                 <td className="py-3 pr-4">{athlete.phone || "Telefone indisponível"}</td>
                                 <td className="py-3 pr-4">
@@ -361,7 +361,7 @@ export default function AdminPlayersPage() {
                                     disabled={savingId === athlete.id}
                                     onChange={(event) => void changeClass(athlete.id, Number(event.target.value))}
                                     aria-label={`Classe de ${athlete.name}`}
-                                    className="rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-sm text-white disabled:opacity-50"
+                                    className="rounded-md border border-green-300 bg-white px-2 py-1.5 text-sm text-green-900 disabled:opacity-50"
                                   >
                                     {Array.from({ length: 7 }, (_, index) => index + 1).map((classNumber) => (
                                       <option key={classNumber} value={classNumber}>{classLabel(classNumber)}</option>
@@ -373,7 +373,7 @@ export default function AdminPlayersPage() {
                                     value={athlete.status}
                                     disabled={savingId === athlete.id}
                                     onChange={(event) => void changeStatus(athlete.id, event.target.value as Athlete["status"])}
-                                    className="rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-sm text-white disabled:opacity-50"
+                                    className="rounded-md border border-green-300 bg-white px-2 py-1.5 text-sm text-green-900 disabled:opacity-50"
                                   >
                                     {Object.entries(statusLabels).map(([value, label]) => (
                                       <option key={value} value={value}>{label}</option>
@@ -381,7 +381,7 @@ export default function AdminPlayersPage() {
                                   </select>
                                 </td>
                                 <td className="py-3 pr-4">
-                                  <span className={participates ? "text-emerald-300" : "text-slate-500"}>{participationLabel}</span>
+                                  <span className={participates ? "text-emerald-300" : "text-green-500"}>{participationLabel}</span>
                                 </td>
                                 <td className="py-3">
                                   <div className="flex gap-2">
@@ -389,7 +389,7 @@ export default function AdminPlayersPage() {
                                       type="button"
                                       disabled={savingId === athlete.id}
                                       onClick={() => void changeEmail(athlete)}
-                                      className="rounded-md border border-slate-700 px-2 py-1.5 text-xs text-slate-200 hover:border-emerald-500 disabled:opacity-50"
+                                      className="rounded-md border border-green-300 px-2 py-1.5 text-xs text-green-800 hover:border-emerald-500 disabled:opacity-50"
                                     >
                                       Alterar e-mail
                                     </button>

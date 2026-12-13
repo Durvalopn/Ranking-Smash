@@ -74,15 +74,15 @@ export default function EsqueciMinhaSenhaPage() {
   }
 
   return (
-    <main className="relative flex min-h-[calc(100vh-4rem)] items-center justify-center overflow-hidden bg-slate-950 px-4 py-12 text-white">
+    <main className="relative flex min-h-[calc(100vh-4rem)] items-center justify-center overflow-hidden bg-white px-4 py-12 text-green-900">
       <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,197,94,0.16),transparent_35%),radial-gradient(circle_at_85%_70%,rgba(14,165,233,0.10),transparent_30%)]" />
-      <section aria-labelledby="forgot-password-title" className="relative w-full max-w-md rounded-3xl border border-white/10 bg-slate-900/90 p-6 shadow-2xl shadow-black/30 backdrop-blur-xl sm:p-8">
+      <section aria-labelledby="forgot-password-title" className="relative w-full max-w-md rounded-3xl border border-white/10 bg-green-50/90 p-6 shadow-2xl shadow-green-200/30 backdrop-blur-xl sm:p-8">
         <Link href="/login" className="text-sm font-semibold text-emerald-400 transition hover:text-emerald-300">
           Voltar para o login
         </Link>
         <p className="mt-8 text-sm font-bold uppercase tracking-widest text-emerald-400">Ranking Smash</p>
         <h1 id="forgot-password-title" className="mt-2 text-3xl font-bold tracking-tight">Recuperar senha</h1>
-        <p className="mt-3 text-sm leading-6 text-slate-400">
+        <p className="mt-3 text-sm leading-6 text-green-600">
           Informe o e-mail da sua conta para receber o link de redefinição.
         </p>
 
@@ -91,8 +91,8 @@ export default function EsqueciMinhaSenhaPage() {
 
         <form onSubmit={handleSubmit} className="mt-7 space-y-5" noValidate>
           <div>
-            <label htmlFor="email" className="mb-2 block text-sm font-semibold text-slate-200">E-mail</label>
-            <input id="email" name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} required disabled={isLoading} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="seuemail@exemplo.com" className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 hover:border-slate-600 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 disabled:cursor-not-allowed disabled:opacity-60" />
+            <label htmlFor="email" className="mb-2 block text-sm font-semibold text-green-800">E-mail</label>
+            <input id="email" name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} required disabled={isLoading} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="seuemail@exemplo.com" className="w-full rounded-xl border border-green-300 bg-white/80 px-4 py-3 text-green-900 outline-none transition placeholder:text-green-700 hover:border-green-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 disabled:cursor-not-allowed disabled:opacity-60" />
           </div>
           <button type="submit" disabled={isLoading} className="flex w-full items-center justify-center rounded-xl bg-emerald-500 px-5 py-3 font-bold text-slate-950 transition hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-4 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60">
             {isLoading ? "Enviando..." : "Enviar link de recuperação"}

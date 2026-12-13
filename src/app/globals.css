@@ -8,13 +8,13 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
 
-    --background: 2 6 23;
-    --foreground: 241 245 249;
-    --surface: 15 23 42;
-    --surface-muted: 30 41 59;
-    --border: 51 65 85;
+    --background: 255 255 255;
+    --foreground: 22 128 90;
+    --surface: 243 244 246;
+    --surface-muted: 229 231 235;
+    --border: 209 213 219;
     --primary: 34 197 94;
     --primary-hover: 74 222 128;
     --danger: 239 68 68;
@@ -95,7 +95,7 @@
   input,
   select,
   textarea {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   textarea {
@@ -112,8 +112,8 @@
   }
 
   ::selection {
-    background-color: rgb(34 197 94 / 35%);
-    color: rgb(240 253 244);
+    background-color: rgb(34 197 94 / 25%);
+    color: rgb(22 128 90);
   }
 
   :focus-visible {
@@ -132,11 +132,11 @@
   }
 
   .card {
-    @apply rounded-2xl border border-slate-800 bg-slate-900/80 p-5 shadow-lg backdrop-blur-sm;
+    @apply rounded-2xl border border-green-200 bg-green-50/50 p-5 shadow-sm backdrop-blur-sm;
   }
 
   .card-interactive {
-    @apply card transition duration-200 hover:-translate-y-0.5 hover:border-smash-700 hover:shadow-smash;
+    @apply card transition duration-200 hover:-translate-y-0.5 hover:border-green-400 hover:shadow-md;
   }
 
   .btn {
@@ -146,11 +146,11 @@
   }
 
   .btn-primary {
-    @apply btn bg-smash-600 text-white shadow-smash hover:bg-smash-500 active:bg-smash-700;
+    @apply btn bg-green-600 text-white shadow-md hover:bg-green-500 active:bg-green-700;
   }
 
   .btn-secondary {
-    @apply btn border border-slate-700 bg-slate-900 text-slate-100 hover:border-smash-600 hover:bg-slate-800;
+    @apply btn border border-green-300 bg-white text-green-700 hover:border-green-500 hover:bg-green-50;
   }
 
   .btn-danger {
@@ -158,16 +158,16 @@
   }
 
   .input-label {
-    @apply mb-2 block text-sm font-medium text-slate-200;
+    @apply mb-2 block text-sm font-medium text-green-900;
   }
 
   .input-field {
-    @apply min-h-11 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100;
-    @apply placeholder:text-slate-500;
+    @apply min-h-11 w-full rounded-xl border border-green-300 bg-white px-3 py-2 text-green-900;
+    @apply placeholder:text-green-600;
     @apply transition duration-200;
-    @apply hover:border-slate-600;
-    @apply focus:border-smash-500 focus:outline-none focus:ring-2 focus:ring-smash-500/30;
-    @apply disabled:bg-slate-800 disabled:text-slate-500;
+    @apply hover:border-green-400;
+    @apply focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-600/30;
+    @apply disabled:bg-green-100 disabled:text-green-600;
   }
 
   .input-error {
@@ -187,23 +187,23 @@
   }
 
   .badge-success {
-    @apply badge border-smash-700/70 bg-smash-950/70 text-smash-300;
+    @apply badge border-green-400 bg-green-100 text-green-800;
   }
 
   .badge-warning {
-    @apply badge border-amber-700/70 bg-amber-950/70 text-amber-300;
+    @apply badge border-amber-400 bg-amber-100 text-amber-800;
   }
 
   .badge-danger {
-    @apply badge border-red-700/70 bg-red-950/70 text-red-300;
+    @apply badge border-red-400 bg-red-100 text-red-800;
   }
 
   .badge-neutral {
-    @apply badge border-slate-700 bg-slate-800 text-slate-300;
+    @apply badge border-gray-300 bg-gray-100 text-gray-700;
   }
 
   .table-container {
-    @apply w-full overflow-x-auto rounded-2xl border border-slate-800;
+    @apply w-full overflow-x-auto rounded-2xl border border-green-200;
   }
 
   .ranking-table {
@@ -211,7 +211,7 @@
   }
 
   .ranking-table thead {
-    @apply bg-slate-900 text-xs uppercase tracking-wider text-slate-400;
+    @apply bg-green-100 text-xs uppercase tracking-wider text-green-900;
   }
 
   .ranking-table th {
@@ -219,11 +219,11 @@
   }
 
   .ranking-table td {
-    @apply border-t border-slate-800 px-4 py-3 text-slate-300;
+    @apply border-t border-green-200 px-4 py-3 text-green-900;
   }
 
   .ranking-table tbody tr {
-    @apply bg-slate-950/50 transition-colors hover:bg-slate-900/80;
+    @apply bg-white transition-colors hover:bg-green-50;
   }
 }
 
@@ -241,7 +241,7 @@
   }
 
   .glass {
-    @apply border border-white/10 bg-slate-900/70 backdrop-blur-xl;
+    @apply border border-green-200 bg-white/80 backdrop-blur-xl;
   }
 
   .tennis-court-pattern {
@@ -262,9 +262,9 @@ input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 textarea:-webkit-autofill,
 select:-webkit-autofill {
-  -webkit-text-fill-color: #f1f5f9;
-  caret-color: #f1f5f9;
-  box-shadow: 0 0 0 1000px #0f172a inset;
+  -webkit-text-fill-color: #15803d;
+  caret-color: #15803d;
+  box-shadow: 0 0 0 1000px #ffffff inset;
   transition: background-color 9999s ease-in-out 0s;
 }
 
@@ -274,7 +274,7 @@ select:-webkit-autofill {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #475569 #0f172a;
+  scrollbar-color: #86efac #ffffff;
 }
 
 ::-webkit-scrollbar {
@@ -283,17 +283,17 @@ select:-webkit-autofill {
 }
 
 ::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: #ffffff;
 }
 
 ::-webkit-scrollbar-thumb {
-  border: 2px solid #0f172a;
+  border: 2px solid #ffffff;
   border-radius: 9999px;
-  background: #475569;
+  background: #86efac;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #16a34a;
+  background: #22c55e;
 }
 
 /* =========================================================

@@ -69,8 +69,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#020617",
-  colorScheme: "dark",
+  themeColor: "#ffffff",
+  colorScheme: "light",
 };
 
 type RootLayoutProps = Readonly<{
@@ -79,9 +79,9 @@ type RootLayoutProps = Readonly<{
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="pt-BR" className="dark">
+    <html lang="pt-BR">
       <body
-        className={`${inter.variable} min-h-screen bg-slate-950 font-sans text-slate-100 antialiased`}
+        className={`${inter.variable} min-h-screen bg-white font-sans text-green-900 antialiased`}
       >
         <a
           href="#conteudo-principal"
@@ -95,8 +95,8 @@ export default function RootLayout({ children }: RootLayoutProps) {
             {children}
           </main>
 
-          <footer className="border-t border-slate-800 bg-slate-950">
-            <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6 text-sm text-slate-400 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+          <footer className="border-t border-green-200 bg-white">
+            <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6 text-sm text-green-700 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
               <p>
                 © {new Date().getFullYear()} App Ranking Smash. Todos os
                 direitos reservados.
@@ -108,21 +108,21 @@ export default function RootLayout({ children }: RootLayoutProps) {
               >
                 <Link
                   href="/termos"
-                  className="transition-colors hover:text-smash-400 focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smash-400"
+                  className="transition-colors hover:text-green-600 focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600"
                 >
                   Termos de uso
                 </Link>
 
                 <Link
                   href="/privacidade"
-                  className="transition-colors hover:text-smash-400 focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smash-400"
+                  className="transition-colors hover:text-green-600 focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600"
                 >
                   Privacidade
                 </Link>
 
                 <Link
                   href="/login"
-                  className="transition-colors hover:text-smash-400 focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smash-400"
+                  className="transition-colors hover:text-green-600 focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600"
                 >
                   Entrar
                 </Link>

@@ -10,7 +10,7 @@ export default function TermosPage() {
     <main className="mx-auto min-h-screen max-w-3xl px-6 py-12 text-slate-900">
       <Link href="/cadastro" className="text-sm font-semibold text-emerald-700 hover:underline">Voltar ao cadastro</Link>
       <h1 className="mt-8 text-3xl font-bold">Termos de Uso</h1>
-      <p className="mt-2 text-sm text-slate-600">Última atualização: 22 de outubro de 2026</p>
+      <p className="mt-2 text-sm text-green-700">Última atualização: 22 de outubro de 2026</p>
       <div className="mt-8 space-y-6 leading-7">
         <section><h2 className="text-xl font-semibold">1. Sobre o serviço</h2><p className="mt-2">O App Ranking Smash é uma plataforma gratuita para gerenciamento de temporadas, rodadas, partidas e classificações esportivas no Brasil. O responsável pelo aplicativo é Durval Neto.</p></section>
         <section><h2 className="text-xl font-semibold">2. Conta do usuário</h2><p className="mt-2">O usuário deve fornecer informações verdadeiras e manter suas credenciais em segurança. É responsável pelas atividades realizadas em sua conta.</p></section>

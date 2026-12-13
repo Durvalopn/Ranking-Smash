@@ -23,10 +23,10 @@ export default async function DebugDashboardUI() {
 
   if (!athlete) {
     return (
-      <div className="min-h-screen bg-slate-950 p-8">
+      <div className="min-h-screen bg-white p-8">
         <div className="mx-auto max-w-4xl">
           <h1 className="text-3xl font-bold text-red-400">❌ Erro</h1>
-          <p className="mt-4 text-slate-300">Nenhum atleta encontrado para este usuário.</p>
+          <p className="mt-4 text-green-700">Nenhum atleta encontrado para este usuário.</p>
         </div>
       </div>
     );
@@ -45,10 +45,10 @@ export default async function DebugDashboardUI() {
 
   if (!season) {
     return (
-      <div className="min-h-screen bg-slate-950 p-8">
+      <div className="min-h-screen bg-white p-8">
         <div className="mx-auto max-w-4xl">
           <h1 className="text-3xl font-bold text-red-400">❌ Erro</h1>
-          <p className="mt-4 text-slate-300">Nenhuma temporada encontrada.</p>
+          <p className="mt-4 text-green-700">Nenhuma temporada encontrada.</p>
         </div>
       </div>
     );
@@ -115,20 +115,20 @@ export default async function DebugDashboardUI() {
         <h1 className="text-4xl font-bold text-emerald-400 mb-8">🔍 DEBUG DASHBOARD</h1>
 
         {/* User Info */}
-        <div className="mb-8 rounded-lg bg-slate-800 p-6 border border-slate-700">
-          <h2 className="text-xl font-bold text-white mb-4">👤 Seu Perfil</h2>
-          <div className="space-y-2 text-slate-300">
+        <div className="mb-8 rounded-lg bg-slate-800 p-6 border border-green-300">
+          <h2 className="text-xl font-bold text-green-900 mb-4">👤 Seu Perfil</h2>
+          <div className="space-y-2 text-green-700">
             <p><span className="font-semibold">Email:</span> {user.email}</p>
             <p><span className="font-semibold">Nome:</span> {profile?.full_name || "Não definido"}</p>
-            <p><span className="font-semibold">Athlete ID:</span> <code className="bg-slate-900 px-2 py-1 rounded text-xs">{athlete.id}</code></p>
+            <p><span className="font-semibold">Athlete ID:</span> <code className="bg-green-50 px-2 py-1 rounded text-xs">{athlete.id}</code></p>
             <p><span className="font-semibold">Status:</span> <span className="bg-blue-500/20 text-blue-300 px-2 py-1 rounded">{athlete.status}</span></p>
           </div>
         </div>
 
         {/* Season & Round Info */}
-        <div className="mb-8 rounded-lg bg-slate-800 p-6 border border-slate-700">
-          <h2 className="text-xl font-bold text-white mb-4">📅 Temporada & Rodada</h2>
-          <div className="space-y-2 text-slate-300">
+        <div className="mb-8 rounded-lg bg-slate-800 p-6 border border-green-300">
+          <h2 className="text-xl font-bold text-green-900 mb-4">📅 Temporada & Rodada</h2>
+          <div className="space-y-2 text-green-700">
             <p><span className="font-semibold">Temporada:</span> {season.name} ({season.year})</p>
             <p><span className="font-semibold">Status:</span> <span className="bg-purple-500/20 text-purple-300 px-2 py-1 rounded">{season.status}</span></p>
             <p><span className="font-semibold">Total de Rodadas:</span> {season.rounds_count}</p>
@@ -138,9 +138,9 @@ export default async function DebugDashboardUI() {
         </div>
 
         {/* Matches Info */}
-        <div className="mb-8 rounded-lg bg-slate-800 p-6 border border-slate-700">
-          <h2 className="text-xl font-bold text-white mb-4">🎮 Matches</h2>
-          <div className="space-y-2 text-slate-300 mb-4">
+        <div className="mb-8 rounded-lg bg-slate-800 p-6 border border-green-300">
+          <h2 className="text-xl font-bold text-green-900 mb-4">🎮 Matches</h2>
+          <div className="space-y-2 text-green-700 mb-4">
             <p><span className="font-semibold">Total de Matches (todas as rodadas):</span> <span className="bg-cyan-500/20 text-cyan-300 px-2 py-1 rounded font-bold">{matches.length}</span></p>
             <p><span className="font-semibold">Matches na rodada atual:</span> <span className="bg-cyan-500/20 text-cyan-300 px-2 py-1 rounded font-bold">{currentMatches.length}</span></p>
           </div>
@@ -152,21 +152,21 @@ export default async function DebugDashboardUI() {
           ) : (
             <div className="mt-4 space-y-3">
               {dashboardMatches.map((match, idx) => (
-                <div key={match.id} className="bg-slate-700/50 p-4 rounded border border-slate-600">
-                  <p className="font-semibold text-white mb-2">Match {idx + 1}</p>
+                <div key={match.id} className="bg-slate-700/50 p-4 rounded border border-green-400">
+                  <p className="font-semibold text-green-900 mb-2">Match {idx + 1}</p>
                   <div className="grid grid-cols-2 gap-4 text-sm">
                     <div>
-                      <p className="text-slate-400">Athlete 1</p>
+                      <p className="text-green-600">Athlete 1</p>
                       <p className="text-emerald-300 font-semibold">{match.athlete_one_name}</p>
                       {match.athlete_one_phone && (
-                        <p className="text-slate-400 text-xs mt-1">{match.athlete_one_phone}</p>
+                        <p className="text-green-600 text-xs mt-1">{match.athlete_one_phone}</p>
                       )}
                     </div>
                     <div>
-                      <p className="text-slate-400">Athlete 2</p>
+                      <p className="text-green-600">Athlete 2</p>
                       <p className={match.athlete_two_id ? "text-blue-300 font-semibold" : "text-orange-300 font-semibold"}>{match.athlete_two_name}</p>
                       {match.athlete_two_phone && (
-                        <p className="text-slate-400 text-xs mt-1">{match.athlete_two_phone}</p>
+                        <p className="text-green-600 text-xs mt-1">{match.athlete_two_phone}</p>
                       )}
                     </div>
                   </div>
@@ -177,9 +177,9 @@ export default async function DebugDashboardUI() {
         </div>
 
         {/* Maps Info */}
-        <div className="mb-8 rounded-lg bg-slate-800 p-6 border border-slate-700">
-          <h2 className="text-xl font-bold text-white mb-4">📊 Data Maps</h2>
-          <div className="space-y-2 text-slate-300">
+        <div className="mb-8 rounded-lg bg-slate-800 p-6 border border-green-300">
+          <h2 className="text-xl font-bold text-green-900 mb-4">📊 Data Maps</h2>
+          <div className="space-y-2 text-green-700">
             <p><span className="font-semibold">Total de Atletas no banco:</span> {allAthletes.length}</p>
             <p><span className="font-semibold">Total de Perfis no banco:</span> {allProfiles.length}</p>
             <p><span className="font-semibold">Nomes Map Size:</span> {namesMap.size}</p>
@@ -190,7 +190,7 @@ export default async function DebugDashboardUI() {
         {/* Summary */}
         <div className="mb-8 rounded-lg bg-gradient-to-r from-emerald-900/30 to-blue-900/30 p-6 border border-emerald-500/30">
           <h2 className="text-xl font-bold text-emerald-300 mb-4">✅ Status</h2>
-          <div className="space-y-2 text-slate-300">
+          <div className="space-y-2 text-green-700">
             {currentMatches.length === 0 && (
               <p className="text-orange-300">⚠️ Nenhum match na rodada atual. Verifique o status da rodada.</p>
             )}
@@ -207,7 +207,7 @@ export default async function DebugDashboardUI() {
         </div>
 
         {/* Footer */}
-        <div className="mt-8 text-center text-slate-400 text-sm">
+        <div className="mt-8 text-center text-green-600 text-sm">
           <p>Última atualização: {new Date().toLocaleString('pt-BR')}</p>
           <p className="mt-2">
             <a href="/dashboard" className="text-emerald-400 hover:text-emerald-300 underline">Voltar ao Dashboard</a>

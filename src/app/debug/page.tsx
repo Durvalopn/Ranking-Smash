@@ -36,30 +36,30 @@ export default async function DebugPage() {
   const userAthlete = athleteData?.[0];
 
   return (
-    <div className="min-h-screen bg-slate-950 p-8">
-      <div className="max-w-6xl mx-auto text-white font-mono text-sm">
+    <div className="min-h-screen bg-white p-8">
+      <div className="max-w-6xl mx-auto text-green-900 font-mono text-sm">
         <h1 className="text-3xl font-bold mb-8">🔍 DEBUG PAGE</h1>
 
         {/* User Profile */}
-        <section className="mb-8 border border-slate-700 rounded-lg p-4 bg-slate-900">
+        <section className="mb-8 border border-green-300 rounded-lg p-4 bg-green-50">
           <h2 className="text-xl font-bold mb-4 text-emerald-400">👤 Seu Perfil</h2>
           <div className="grid gap-2">
-            <div><span className="text-slate-400">ID:</span> {user.id}</div>
-            <div><span className="text-slate-400">Email:</span> {user.email}</div>
-            <div><span className="text-slate-400">Full Name:</span> {userProfile?.full_name || "❌ VAZIO"}</div>
-            <div><span className="text-slate-400">Phone:</span> {userProfile?.phone || "❌ VAZIO"}</div>
+            <div><span className="text-green-600">ID:</span> {user.id}</div>
+            <div><span className="text-green-600">Email:</span> {user.email}</div>
+            <div><span className="text-green-600">Full Name:</span> {userProfile?.full_name || "❌ VAZIO"}</div>
+            <div><span className="text-green-600">Phone:</span> {userProfile?.phone || "❌ VAZIO"}</div>
           </div>
         </section>
 
         {/* User Athlete */}
-        <section className="mb-8 border border-slate-700 rounded-lg p-4 bg-slate-900">
+        <section className="mb-8 border border-green-300 rounded-lg p-4 bg-green-50">
           <h2 className="text-xl font-bold mb-4 text-emerald-400">🏃 Seu Athlete Record</h2>
           {userAthlete ? (
             <div className="grid gap-2">
-              <div><span className="text-slate-400">Athlete ID:</span> {userAthlete.id}</div>
-              <div><span className="text-slate-400">User ID:</span> {userAthlete.user_id}</div>
-              <div><span className="text-slate-400">Status:</span> {userAthlete.status}</div>
-              <div><span className="text-slate-400">Current Class:</span> {userAthlete.current_class}</div>
+              <div><span className="text-green-600">Athlete ID:</span> {userAthlete.id}</div>
+              <div><span className="text-green-600">User ID:</span> {userAthlete.user_id}</div>
+              <div><span className="text-green-600">Status:</span> {userAthlete.status}</div>
+              <div><span className="text-green-600">Current Class:</span> {userAthlete.current_class}</div>
             </div>
           ) : (
             <div className="text-red-400">❌ Sem athlete record!</div>
@@ -67,15 +67,15 @@ export default async function DebugPage() {
         </section>
 
         {/* Seasons */}
-        <section className="mb-8 border border-slate-700 rounded-lg p-4 bg-slate-900">
+        <section className="mb-8 border border-green-300 rounded-lg p-4 bg-green-50">
           <h2 className="text-xl font-bold mb-4 text-emerald-400">📅 Temporadas ({seasonData?.length || 0})</h2>
           {seasonData && seasonData.length > 0 ? (
             <div className="space-y-3">
               {seasonData.map((s: Season) => (
-                <div key={s.id} className="border border-slate-800 p-3 rounded">
-                  <div><span className="text-slate-400">ID:</span> {s.id}</div>
-                  <div><span className="text-slate-400">Name:</span> {s.name}</div>
-                  <div><span className="text-slate-400">Status:</span> <span className={s.status === "open" ? "text-emerald-400" : "text-slate-400"}>{s.status}</span></div>
+                <div key={s.id} className="border border-green-200 p-3 rounded">
+                  <div><span className="text-green-600">ID:</span> {s.id}</div>
+                  <div><span className="text-green-600">Name:</span> {s.name}</div>
+                  <div><span className="text-green-600">Status:</span> <span className={s.status === "open" ? "text-emerald-400" : "text-green-600"}>{s.status}</span></div>
                 </div>
               ))}
             </div>
@@ -85,15 +85,15 @@ export default async function DebugPage() {
         </section>
 
         {/* Rounds */}
-        <section className="mb-8 border border-slate-700 rounded-lg p-4 bg-slate-900">
+        <section className="mb-8 border border-green-300 rounded-lg p-4 bg-green-50">
           <h2 className="text-xl font-bold mb-4 text-emerald-400">🔄 Rodadas ({roundData?.length || 0})</h2>
           {roundData && roundData.length > 0 ? (
             <div className="space-y-3">
               {roundData.map((r: Round) => (
-                <div key={r.id} className="border border-slate-800 p-3 rounded">
-                  <div><span className="text-slate-400">Round:</span> {r.round_number}</div>
-                  <div><span className="text-slate-400">Status:</span> <span className={r.status === "open" ? "text-emerald-400" : "text-slate-400"}>{r.status}</span></div>
-                  <div><span className="text-slate-400">Season ID:</span> {r.season_id}</div>
+                <div key={r.id} className="border border-green-200 p-3 rounded">
+                  <div><span className="text-green-600">Round:</span> {r.round_number}</div>
+                  <div><span className="text-green-600">Status:</span> <span className={r.status === "open" ? "text-emerald-400" : "text-green-600"}>{r.status}</span></div>
+                  <div><span className="text-green-600">Season ID:</span> {r.season_id}</div>
                 </div>
               ))}
             </div>
@@ -103,17 +103,17 @@ export default async function DebugPage() {
         </section>
 
         {/* Matches */}
-        <section className="mb-8 border border-slate-700 rounded-lg p-4 bg-slate-900">
+        <section className="mb-8 border border-green-300 rounded-lg p-4 bg-green-50">
           <h2 className="text-xl font-bold mb-4 text-emerald-400">⚽ Matches ({matchData?.length || 0})</h2>
           {matchData && matchData.length > 0 ? (
             <div className="space-y-3">
               {matchData.map((m: Match) => (
-                <div key={m.id} className="border border-slate-800 p-3 rounded">
-                  <div><span className="text-slate-400">Match ID:</span> {m.id}</div>
-                  <div><span className="text-slate-400">Athlete 1:</span> {m.athlete_one_id}</div>
-                  <div><span className="text-slate-400">Athlete 2:</span> {m.athlete_two_id || "❌ VAZIO"}</div>
-                  <div><span className="text-slate-400">Round ID:</span> {m.round_id}</div>
-                  <div><span className="text-slate-400">Status:</span> {m.status}</div>
+                <div key={m.id} className="border border-green-200 p-3 rounded">
+                  <div><span className="text-green-600">Match ID:</span> {m.id}</div>
+                  <div><span className="text-green-600">Athlete 1:</span> {m.athlete_one_id}</div>
+                  <div><span className="text-green-600">Athlete 2:</span> {m.athlete_two_id || "❌ VAZIO"}</div>
+                  <div><span className="text-green-600">Round ID:</span> {m.round_id}</div>
+                  <div><span className="text-green-600">Status:</span> {m.status}</div>
                 </div>
               ))}
             </div>
@@ -123,15 +123,15 @@ export default async function DebugPage() {
         </section>
 
         {/* All Profiles Sample */}
-        <section className="mb-8 border border-slate-700 rounded-lg p-4 bg-slate-900">
+        <section className="mb-8 border border-green-300 rounded-lg p-4 bg-green-50">
           <h2 className="text-xl font-bold mb-4 text-emerald-400">👥 Perfis de Atletas (sample)</h2>
           {allProfilesData && allProfilesData.length > 0 ? (
             <div className="space-y-2 max-h-96 overflow-y-auto">
               {allProfilesData.map((p: Profile) => (
-                <div key={p.id} className="border border-slate-800 p-2 rounded text-xs">
-                  <span className="text-slate-400">ID:</span> {p.id.substring(0, 8)}... | 
-                  <span className="text-slate-400"> Nome:</span> {p.full_name || "❌"} | 
-                  <span className="text-slate-400"> Telefone:</span> {p.phone || "❌"}
+                <div key={p.id} className="border border-green-200 p-2 rounded text-xs">
+                  <span className="text-green-600">ID:</span> {p.id.substring(0, 8)}... | 
+                  <span className="text-green-600"> Nome:</span> {p.full_name || "❌"} | 
+                  <span className="text-green-600"> Telefone:</span> {p.phone || "❌"}
                 </div>
               ))}
             </div>
@@ -143,7 +143,7 @@ export default async function DebugPage() {
         {/* Instructions */}
         <section className="mb-8 border border-emerald-500/30 rounded-lg p-4 bg-emerald-500/10">
           <h2 className="text-xl font-bold mb-4 text-emerald-400">📋 O Que Verificar</h2>
-          <div className="space-y-2 text-slate-300">
+          <div className="space-y-2 text-green-700">
             <p>✅ Se "Seu Athlete Record" está preenchido</p>
             <p>✅ Se há "Temporadas" com status "open"</p>
             <p>✅ Se há "Rodadas" com status "open"</p>
