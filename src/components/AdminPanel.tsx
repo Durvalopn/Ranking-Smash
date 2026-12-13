@@ -613,7 +613,7 @@ export default function AdminPanel({
   }
 
   return (
-    <section className="mt-8 rounded-2xl border border-emerald-500/30 bg-slate-900/70 p-6">
+    <section className="mt-8 rounded-2xl border border-emerald-500/30 bg-green-50/70 p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-emerald-300">Painel administrativo</p>

@@ -199,7 +199,7 @@ export default function SmashAssistant() {
   return (
     <section
       aria-labelledby="smash-assistant-title"
-      className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-xl"
+      className="overflow-hidden rounded-2xl border border-slate-800 bg-green-50 shadow-xl"
     >
       <header className="flex flex-col gap-4 border-b border-slate-800 bg-slate-950/70 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="flex items-center gap-3">

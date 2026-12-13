@@ -339,7 +339,7 @@ export default function QuickMatchResult({
                 value={myGames}
                 disabled={!scoreEnabled}
                 onChange={(e) => setMyGames(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-lg font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-1 w-full rounded-lg border border-slate-700 bg-green-50 px-3 py-2 text-lg font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
               />
             </label>
             <span className="pb-2 text-slate-500">x</span>
@@ -352,7 +352,7 @@ export default function QuickMatchResult({
                 value={opponentGames}
                 disabled={!scoreEnabled}
                 onChange={(e) => setOpponentGames(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-lg font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-1 w-full rounded-lg border border-slate-700 bg-green-50 px-3 py-2 text-lg font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
               />
             </label>
           </div>
@@ -365,7 +365,7 @@ export default function QuickMatchResult({
               value={winner}
               disabled={!canEdit || resultType === "double_walkover"}
               onChange={(e) => setWinner(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-white"
+              className="mt-1 w-full rounded-lg border border-slate-700 bg-green-50 px-3 py-2 text-white"
             >
               <option value="me">Você</option>
               <option value="opponent">{opponentName}</option>
@@ -384,7 +384,7 @@ export default function QuickMatchResult({
                   setOpponentGames("0");
                 }
               }}
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-white"
+              className="mt-1 w-full rounded-lg border border-slate-700 bg-green-50 px-3 py-2 text-white"
             >
               <option value="normal">Normal</option>
               <option value="walkover">WO</option>

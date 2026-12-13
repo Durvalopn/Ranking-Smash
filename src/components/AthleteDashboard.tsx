@@ -129,17 +129,17 @@ export default function AthleteDashboard({
         </div>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl bg-slate-900 p-5">
+          <div className="rounded-2xl bg-green-50 p-5">
             <p className="text-sm text-slate-400">Temporada atual</p>
             <p className="mt-3 font-semibold text-white">{seasonName}</p>
           </div>
-          <div className="rounded-2xl bg-slate-900 p-5">
+          <div className="rounded-2xl bg-green-50 p-5">
             <p className="text-sm text-slate-400">Classe</p>
             <p className="mt-3 text-2xl font-bold text-emerald-400">
               {athleteClass === 7 ? "Feminino" : `${athleteClass}ª classe`}
             </p>
           </div>
-          <div className="rounded-2xl bg-slate-900 p-5">
+          <div className="rounded-2xl bg-green-50 p-5">
             <p className="text-sm text-slate-400">Rodada</p>
             <p className="mt-3 text-2xl font-bold text-white">{currentRound} de {totalRounds}</p>
             {deadline && (
@@ -148,7 +148,7 @@ export default function AthleteDashboard({
               </p>
             )}
           </div>
-          <div className="rounded-2xl bg-slate-900 p-5">
+          <div className="rounded-2xl bg-green-50 p-5">
             <p className="text-sm text-slate-400">Status</p>
             <select
               value={status}

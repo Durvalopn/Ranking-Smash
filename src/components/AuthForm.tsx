@@ -229,7 +229,7 @@ export default function AuthForm({ mode = "login" }: AuthFormProps) {
   }
 
   return (
-    <div className="w-full max-w-lg rounded-3xl border border-slate-800 bg-slate-900/90 p-6 shadow-2xl shadow-black/20 backdrop-blur sm:p-8">
+    <div className="w-full max-w-lg rounded-3xl border border-slate-800 bg-green-50/90 p-6 shadow-2xl shadow-black/20 backdrop-blur sm:p-8">
       <div className="mb-8">
         <Link
           href="/"
@@ -464,7 +464,7 @@ export default function AuthForm({ mode = "login" }: AuthFormProps) {
                 onChange={(event) => setAcceptedTerms(event.target.checked)}
                 disabled={isSubmitting}
                 required
-                className="mt-1 h-4 w-4 shrink-0 rounded border-slate-600 bg-slate-900 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-950"
+                className="mt-1 h-4 w-4 shrink-0 rounded border-slate-600 bg-green-50 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-950"
               />
 
               <span className="text-sm leading-6 text-slate-400">

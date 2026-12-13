@@ -109,7 +109,7 @@ export default function ClassMovementPanel() {
     closed: rounds.filter((round) => round.status === "closed").length,
   }), [athletes, matches, rounds]);
 
-  return <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
+  return <section className="mt-8 rounded-2xl border border-slate-800 bg-green-50/70 p-5">
     <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-4">
       <button onClick={() => setTab("rounds")} className={`rounded-lg px-4 py-2 text-sm ${tab === "rounds" ? "bg-emerald-500 text-slate-950" : "bg-slate-800 text-slate-300"}`}>Atualização por rodada</button>
       <button onClick={() => setTab("movement")} className={`rounded-lg px-4 py-2 text-sm ${tab === "movement" ? "bg-emerald-500 text-slate-950" : "bg-slate-800 text-slate-300"}`}>Troca de classes</button>
