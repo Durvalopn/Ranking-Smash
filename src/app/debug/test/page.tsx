@@ -74,7 +74,7 @@ export default function DebugTestPage() {
   const hasPhone = firstMatch?.athlete_two_phone;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 to-slate-900 p-8">
+    <div className="min-h-screen bg-gradient-to-br from-green-50 to-green-100 p-8">
       <div className="mx-auto max-w-6xl">
         <h1 className="text-4xl font-bold text-emerald-400 mb-8">🔧 DEBUG TEST - API Response</h1>
 

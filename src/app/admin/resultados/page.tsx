@@ -196,7 +196,7 @@ export default function AdminResultsPage() {
                     <h2 className="font-semibold text-green-900">{selectedSeason.name} {selectedSeason.year} · Rodada {selectedRound.round_number}</h2>
                     <p className="mt-1 text-sm text-green-600">{roundMatches.length} partida(s)</p>
                   </div>
-                  <div className="divide-y divide-slate-800">
+                  <div className="divide-y divide-green-200">
                     {roundMatches.map((match) => {
                       const bye = match.result_type === "double_walkover" && !match.athlete_two_id;
                       return (

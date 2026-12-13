@@ -59,7 +59,7 @@ export default function HomePage() {
                 <div><p className="text-xs uppercase text-green-500">Classes</p><p className="mt-1 text-2xl font-bold">6</p></div>
               </div>
             </div>
-            <div className="card mx-auto w-full max-w-md bg-gradient-to-br from-smash-950 to-slate-900">
+            <div className="card mx-auto w-full max-w-md bg-gradient-to-br from-green-50 to-green-100">
               <p className="text-sm text-green-600">Temporada atual</p>
               <h2 className="mt-2 text-2xl font-bold">Austrália Open da Smash</h2>
               <span className="badge-success mt-4">Em andamento</span>
