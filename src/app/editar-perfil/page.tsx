@@ -138,7 +138,7 @@ export default function EditarPerfilPage() {
             <span className="mt-2 block text-xs text-green-600">Somente o administrador pode alterar sua classe.</span>
           </label>
 
-          <button type="submit" disabled={saving} className="w-full rounded-lg bg-emerald-500 px-4 py-3 font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60">
+          <button type="submit" disabled={saving} className="w-full rounded-lg bg-emerald-500 px-4 py-3 font-semibold text-green-900 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60">
             {saving ? "Salvando..." : "Salvar alterações"}
           </button>
         </form>

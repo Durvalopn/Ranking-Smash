@@ -199,9 +199,9 @@ export default function SmashAssistant() {
   return (
     <section
       aria-labelledby="smash-assistant-title"
-      className="overflow-hidden rounded-2xl border border-slate-800 bg-green-50 shadow-xl"
+      className="overflow-hidden rounded-2xl border border-green-200 bg-green-50 shadow-xl"
     >
-      <header className="flex flex-col gap-4 border-b border-slate-800 bg-slate-950/70 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <header className="flex flex-col gap-4 border-b border-green-200 bg-green-50 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="flex items-center gap-3">
           <div
             aria-hidden="true"
@@ -213,12 +213,12 @@ export default function SmashAssistant() {
           <div>
             <h2
               id="smash-assistant-title"
-              className="text-lg font-bold text-white"
+              className="text-lg font-bold text-green-900"
             >
               Assistente Smash
             </h2>
 
-            <div className="flex items-center gap-2 text-sm text-slate-400">
+            <div className="flex items-center gap-2 text-sm text-green-600">
               <span
                 aria-hidden="true"
                 className="h-2 w-2 rounded-full bg-emerald-400"
@@ -232,7 +232,7 @@ export default function SmashAssistant() {
           type="button"
           onClick={clearConversation}
           disabled={isLoading}
-          className="rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 transition hover:border-slate-600 hover:bg-slate-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-lg border border-green-300 px-3 py-2 text-sm font-medium text-green-700 transition hover:border-green-400 hover:bg-green-100 hover:text-green-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Limpar conversa
         </button>
@@ -255,8 +255,8 @@ export default function SmashAssistant() {
               <div
                 className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-6 shadow-sm sm:max-w-[75%] ${
                   isUser
-                    ? "rounded-br-md bg-emerald-500 text-slate-950"
-                    : "rounded-bl-md border border-slate-700 bg-slate-800 text-slate-100"
+                    ? "rounded-br-md bg-emerald-500 text-green-900"
+                    : "rounded-bl-md border border-green-300 bg-green-100 text-green-900"
                 }`}
               >
                 <span className="mb-1 block text-xs font-bold opacity-70">
@@ -273,7 +273,7 @@ export default function SmashAssistant() {
 
         {isLoading && (
           <div className="flex justify-start">
-            <div className="rounded-2xl rounded-bl-md border border-slate-700 bg-slate-800 px-4 py-3 text-sm text-slate-300">
+            <div className="rounded-2xl rounded-bl-md border border-green-300 bg-green-100 px-4 py-3 text-sm text-green-700">
               <span className="sr-only">Assistente digitando</span>
 
               <div aria-hidden="true" className="flex items-center gap-1">
@@ -288,10 +288,10 @@ export default function SmashAssistant() {
         <div ref={messagesEndRef} />
       </div>
 
-      <div className="border-t border-slate-800 bg-slate-950/40 px-4 py-4 sm:px-6">
+      <div className="border-t border-green-200 bg-green-50 px-4 py-4 sm:px-6">
         {messages.length === 1 && (
           <div className="mb-4">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-green-9000">
               Perguntas sugeridas
             </p>
 
@@ -302,7 +302,7 @@ export default function SmashAssistant() {
                   type="button"
                   onClick={() => void sendQuestion(suggestion)}
                   disabled={isLoading}
-                  className="rounded-full border border-slate-700 bg-slate-800 px-3 py-2 text-left text-xs text-slate-300 transition hover:border-emerald-500 hover:text-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-full border border-green-300 bg-green-100 px-3 py-2 text-left text-xs text-green-700 transition hover:border-emerald-500 hover:text-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {suggestion}
                 </button>
@@ -322,7 +322,7 @@ export default function SmashAssistant() {
               type="button"
               onClick={() => setError(null)}
               aria-label="Fechar mensagem de erro"
-              className="shrink-0 font-bold text-red-300 hover:text-white"
+              className="shrink-0 font-bold text-red-300 hover:text-green-900"
             >
               ×
             </button>
@@ -345,10 +345,10 @@ export default function SmashAssistant() {
               rows={2}
               maxLength={1000}
               placeholder="Pergunte sobre regras, rodadas ou classificação..."
-              className="max-h-40 min-h-[52px] w-full resize-y rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed disabled:opacity-60"
+              className="max-h-40 min-h-[52px] w-full resize-y rounded-xl border border-green-300 bg-green-100 px-4 py-3 text-sm text-green-900 outline-none transition placeholder:text-green-9000 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed disabled:opacity-60"
             />
 
-            <div className="mt-1 flex justify-between gap-3 text-xs text-slate-500">
+            <div className="mt-1 flex justify-between gap-3 text-xs text-green-9000">
               <span>Enter para enviar · Shift + Enter para nova linha</span>
               <span>{question.length}/1000</span>
             </div>
@@ -357,13 +357,13 @@ export default function SmashAssistant() {
           <button
             type="submit"
             disabled={!canSubmit}
-            className="flex h-[52px] shrink-0 items-center justify-center rounded-xl bg-emerald-500 px-4 font-bold text-slate-950 transition hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 focus:ring-offset-slate-900 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
+            className="flex h-[52px] shrink-0 items-center justify-center rounded-xl bg-emerald-500 px-4 font-bold text-green-900 transition hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 focus:ring-offset-green-50 disabled:cursor-not-allowed disabled:bg-green-200 disabled:text-green-600"
           >
             {isLoading ? "Enviando..." : "Enviar"}
           </button>
         </form>
 
-        <p className="mt-3 text-center text-xs text-slate-500">
+        <p className="mt-3 text-center text-xs text-green-9000">
           As respostas do assistente podem conter imprecisões. Em caso de
           dúvida, consulte o regulamento oficial ou a administração.
         </p>

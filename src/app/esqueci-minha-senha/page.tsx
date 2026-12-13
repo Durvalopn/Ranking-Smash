@@ -94,7 +94,7 @@ export default function EsqueciMinhaSenhaPage() {
             <label htmlFor="email" className="mb-2 block text-sm font-semibold text-green-800">E-mail</label>
             <input id="email" name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} required disabled={isLoading} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="seuemail@exemplo.com" className="w-full rounded-xl border border-green-300 bg-white/80 px-4 py-3 text-green-900 outline-none transition placeholder:text-green-700 hover:border-green-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 disabled:cursor-not-allowed disabled:opacity-60" />
           </div>
-          <button type="submit" disabled={isLoading} className="flex w-full items-center justify-center rounded-xl bg-emerald-500 px-5 py-3 font-bold text-slate-950 transition hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-4 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60">
+          <button type="submit" disabled={isLoading} className="flex w-full items-center justify-center rounded-xl bg-emerald-500 px-5 py-3 font-bold text-green-900 transition hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-4 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60">
             {isLoading ? "Enviando..." : "Enviar link de recuperação"}
           </button>
         </form>

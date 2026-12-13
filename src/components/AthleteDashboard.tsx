@@ -120,47 +120,47 @@ export default function AthleteDashboard({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-emerald-400">Painel do atleta</p>
-            <h1 className="mt-3 text-4xl font-bold text-white">Olá, {athleteName}</h1>
-            <p className="mt-2 text-slate-400">Acompanhe seus jogos, resultados e classificação.</p>
+            <h1 className="mt-3 text-4xl font-bold text-green-900">Olá, {athleteName}</h1>
+            <p className="mt-2 text-green-600">Acompanhe seus jogos, resultados e classificação.</p>
           </div>
-          <Link href="/perfil" className="rounded-lg border border-slate-700 px-5 py-3 font-semibold text-white">
+          <Link href="/perfil" className="rounded-lg border border-green-300 px-5 py-3 font-semibold text-green-900">
             Meu perfil
           </Link>
         </div>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-2xl bg-green-50 p-5">
-            <p className="text-sm text-slate-400">Temporada atual</p>
-            <p className="mt-3 font-semibold text-white">{seasonName}</p>
+            <p className="text-sm text-green-600">Temporada atual</p>
+            <p className="mt-3 font-semibold text-green-900">{seasonName}</p>
           </div>
           <div className="rounded-2xl bg-green-50 p-5">
-            <p className="text-sm text-slate-400">Classe</p>
+            <p className="text-sm text-green-600">Classe</p>
             <p className="mt-3 text-2xl font-bold text-emerald-400">
               {athleteClass === 7 ? "Feminino" : `${athleteClass}ª classe`}
             </p>
           </div>
           <div className="rounded-2xl bg-green-50 p-5">
-            <p className="text-sm text-slate-400">Rodada</p>
-            <p className="mt-3 text-2xl font-bold text-white">{currentRound} de {totalRounds}</p>
+            <p className="text-sm text-green-600">Rodada</p>
+            <p className="mt-3 text-2xl font-bold text-green-900">{currentRound} de {totalRounds}</p>
             {deadline && (
-              <p className="mt-2 text-sm text-slate-400">
+              <p className="mt-2 text-sm text-green-600">
                 Data limite: <strong className="text-amber-300">{deadline}</strong>
               </p>
             )}
           </div>
           <div className="rounded-2xl bg-green-50 p-5">
-            <p className="text-sm text-slate-400">Status</p>
+            <p className="text-sm text-green-600">Status</p>
             <select
               value={status}
               onChange={(event) => void changeStatus(event.target.value as "active" | "licensed" | "pendente")}
               disabled={saving}
-              className="mt-3 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-semibold text-white"
+              className="mt-3 rounded-lg border border-green-300 bg-white px-3 py-2 font-semibold text-green-900"
             >
               <option value="active">Ativo</option>
               <option value="licensed">Licenciado</option>
               <option value="pendente" disabled={!canChoosePending}>Pendente</option>
             </select>
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-xs text-green-9000">
               {status === "licensed"
                 ? "Recebe 3 pontos por rodada encerrada."
                 : status === "pendente"
@@ -173,13 +173,13 @@ export default function AthleteDashboard({
         {message && <div className="mt-4 rounded-lg bg-emerald-500/10 p-3 text-sm text-emerald-300">{message}</div>}
         {error && <div className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-300">{error}</div>}
 
-        <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-950/40 p-5">
+        <section className="mt-8 rounded-2xl border border-green-200 bg-green-50 p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400">
                 Rodada {currentRound}
               </p>
-              <h2 className="mt-1 text-2xl font-bold text-white">Seu confronto</h2>
+              <h2 className="mt-1 text-2xl font-bold text-green-900">Seu confronto</h2>
             </div>
             <span className="rounded-full bg-emerald-500/10 px-3 py-1 text-sm text-emerald-300">
               {match ? "1 jogo" : "Nenhum jogo"}
@@ -190,24 +190,24 @@ export default function AthleteDashboard({
             isBye ? (
               <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
                 <p className="font-semibold text-emerald-300">BYE nesta rodada</p>
-                <p className="mt-1 text-sm text-slate-300">
+                <p className="mt-1 text-sm text-green-700">
                   Você foi escolhido para folgar nesta rodada. Os pontos previstos para o BYE serão contabilizados
                   sem alterar seu saldo de sets ou games. Não precisa lançar resultado.
                 </p>
               </div>
             ) : (
               <div className="mt-4 space-y-3">
-                <p className="text-sm text-slate-400">
-                  <span className="font-semibold text-white">Adversário:</span> {opponent}
+                <p className="text-sm text-green-600">
+                  <span className="font-semibold text-green-900">Adversário:</span> {opponent}
                 </p>
-                {opponentPhone && <p className="text-sm text-slate-300">Telefone: {opponentPhone}</p>}
+                {opponentPhone && <p className="text-sm text-green-700">Telefone: {opponentPhone}</p>}
                 {opponentWhatsappUrl && (
                   <div className="flex items-center gap-2">
                     <a
                       href={opponentWhatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-lg bg-green-600 hover:bg-green-700 px-4 py-2 font-semibold text-white transition"
+                      className="inline-flex items-center gap-2 rounded-lg bg-green-600 hover:bg-green-700 px-4 py-2 font-semibold text-green-900 transition"
                       title={`Contatar ${opponent} no WhatsApp`}
                     >
                       <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -220,7 +220,7 @@ export default function AthleteDashboard({
                 {contactError ? (
                   <p className="text-sm text-amber-300">Não foi possível carregar todos os dados de contato do adversário.</p>
                 ) : !opponentPhone ? (
-                  <p className="text-sm text-slate-400">Telefone do adversário não cadastrado.</p>
+                  <p className="text-sm text-green-600">Telefone do adversário não cadastrado.</p>
                 ) : !opponentWhatsappUrl ? (
                   <p className="text-sm text-amber-300">Telefone inválido para abrir o WhatsApp.</p>
                 ) : null}
@@ -229,12 +229,12 @@ export default function AthleteDashboard({
           ) : isLicensedWithoutMatch ? (
             <div className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
               <p className="font-semibold text-amber-200">Você está licenciado nesta rodada</p>
-              <p className="mt-1 text-sm text-slate-300">
+              <p className="mt-1 text-sm text-green-700">
                 Você não participa do sorteio e receberá 3 pontos quando a rodada for encerrada.
               </p>
             </div>
           ) : (
-            <p className="mt-4 text-slate-400">Nenhum confronto disponível na rodada atual.</p>
+            <p className="mt-4 text-green-600">Nenhum confronto disponível na rodada atual.</p>
           )}
         </section>
 

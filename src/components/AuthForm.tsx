@@ -229,7 +229,7 @@ export default function AuthForm({ mode = "login" }: AuthFormProps) {
   }
 
   return (
-    <div className="w-full max-w-lg rounded-3xl border border-slate-800 bg-green-50/90 p-6 shadow-2xl shadow-black/20 backdrop-blur sm:p-8">
+    <div className="w-full max-w-lg rounded-3xl border border-green-200 bg-green-50/90 p-6 shadow-2xl shadow-black/20 backdrop-blur sm:p-8">
       <div className="mb-8">
         <Link
           href="/"
@@ -243,11 +243,11 @@ export default function AuthForm({ mode = "login" }: AuthFormProps) {
           App Ranking Smash
         </p>
 
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-white">
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-green-900">
           {isRegister ? "Crie sua conta" : "Acesse sua conta"}
         </h1>
 
-        <p className="mt-2 leading-6 text-slate-400">
+        <p className="mt-2 leading-6 text-green-600">
           {isRegister
             ? "Cadastre-se para participar das temporadas e acompanhar sua classificação."
             : "Entre para consultar seus jogos, resultados e classificação."}
@@ -260,7 +260,7 @@ export default function AuthForm({ mode = "login" }: AuthFormProps) {
             <div>
               <label
                 htmlFor="fullName"
-                className="mb-2 block text-sm font-medium text-slate-200"
+                className="mb-2 block text-sm font-medium text-green-800"
               >
                 Nome completo
               </label>
@@ -276,7 +276,7 @@ export default function AuthForm({ mode = "login" }: AuthFormProps) {
                 required
                 minLength={3}
                 placeholder="Digite seu nome completo"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-xl border border-green-300 bg-white px-4 py-3 text-green-900 outline-none transition placeholder:text-green-500 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-60"
               />
             </div>
 
@@ -284,7 +284,7 @@ export default function AuthForm({ mode = "login" }: AuthFormProps) {
               <div>
                 <label
                   htmlFor="birthDate"
-                  className="mb-2 block text-sm font-medium text-slate-200"
+                  className="mb-2 block text-sm font-medium text-green-800"
                 >
                   Data de nascimento
                 </label>
@@ -299,14 +299,14 @@ export default function AuthForm({ mode = "login" }: AuthFormProps) {
                   onChange={(event) => setBirthDate(event.target.value)}
                   disabled={isSubmitting}
                   required
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="w-full rounded-xl border border-green-300 bg-white px-4 py-3 text-green-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-60"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="classNumber"
-                  className="mb-2 block text-sm font-medium text-slate-200"
+                  className="mb-2 block text-sm font-medium text-green-800"
                 >
                   Classe inicial
                 </label>
@@ -318,7 +318,7 @@ export default function AuthForm({ mode = "login" }: AuthFormProps) {
                   onChange={(event) => setClassNumber(event.target.value)}
                   disabled={isSubmitting}
                   required
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="w-full rounded-xl border border-green-300 bg-white px-4 py-3 text-green-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <option value="1">1ª classe</option>
                   <option value="2">2ª classe</option>
@@ -334,10 +334,10 @@ export default function AuthForm({ mode = "login" }: AuthFormProps) {
             <div>
               <label
                 htmlFor="phone"
-                className="mb-2 block text-sm font-medium text-slate-200"
+                className="mb-2 block text-sm font-medium text-green-800"
               >
                 Telefone{" "}
-                <span className="font-normal text-slate-500">(opcional)</span>
+                <span className="font-normal text-green-9000">(opcional)</span>
               </label>
 
               <input
@@ -350,7 +350,7 @@ export default function AuthForm({ mode = "login" }: AuthFormProps) {
                 onChange={(event) => setPhone(event.target.value)}
                 disabled={isSubmitting}
                 placeholder="(00) 00000-0000"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-xl border border-green-300 bg-white px-4 py-3 text-green-900 outline-none transition placeholder:text-green-500 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-60"
               />
             </div>
           </>
@@ -359,7 +359,7 @@ export default function AuthForm({ mode = "login" }: AuthFormProps) {
         <div>
           <label
             htmlFor="email"
-            className="mb-2 block text-sm font-medium text-slate-200"
+            className="mb-2 block text-sm font-medium text-green-800"
           >
             E-mail
           </label>
@@ -375,7 +375,7 @@ export default function AuthForm({ mode = "login" }: AuthFormProps) {
             disabled={isSubmitting}
             required
             placeholder="atleta@exemplo.com"
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-xl border border-green-300 bg-white px-4 py-3 text-green-900 outline-none transition placeholder:text-green-500 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-60"
           />
         </div>
 
@@ -383,7 +383,7 @@ export default function AuthForm({ mode = "login" }: AuthFormProps) {
           <div className="mb-2 flex items-center justify-between gap-4">
             <label
               htmlFor="password"
-              className="block text-sm font-medium text-slate-200"
+              className="block text-sm font-medium text-green-800"
             >
               Senha
             </label>
@@ -414,7 +414,7 @@ export default function AuthForm({ mode = "login" }: AuthFormProps) {
                   ? "Crie uma senha com 8 ou mais caracteres"
                   : "Digite sua senha"
               }
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 pr-20 text-white outline-none transition placeholder:text-slate-600 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-xl border border-green-300 bg-white px-4 py-3 pr-20 text-green-900 outline-none transition placeholder:text-green-500 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-60"
             />
 
             <button
@@ -423,7 +423,7 @@ export default function AuthForm({ mode = "login" }: AuthFormProps) {
               disabled={isSubmitting}
               aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
               aria-pressed={showPassword}
-              className="absolute inset-y-0 right-0 px-4 text-sm font-semibold text-slate-400 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+              className="absolute inset-y-0 right-0 px-4 text-sm font-semibold text-green-600 transition hover:text-green-900 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {showPassword ? "Ocultar" : "Mostrar"}
             </button>
@@ -435,7 +435,7 @@ export default function AuthForm({ mode = "login" }: AuthFormProps) {
             <div>
               <label
                 htmlFor="passwordConfirmation"
-                className="mb-2 block text-sm font-medium text-slate-200"
+                className="mb-2 block text-sm font-medium text-green-800"
               >
                 Confirme sua senha
               </label>
@@ -453,21 +453,21 @@ export default function AuthForm({ mode = "login" }: AuthFormProps) {
                 required
                 minLength={8}
                 placeholder="Digite a senha novamente"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-xl border border-green-300 bg-white px-4 py-3 text-green-900 outline-none transition placeholder:text-green-500 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-60"
               />
             </div>
 
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-800 bg-slate-950/50 p-4">
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-green-200 bg-green-50 p-4">
               <input
                 type="checkbox"
                 checked={acceptedTerms}
                 onChange={(event) => setAcceptedTerms(event.target.checked)}
                 disabled={isSubmitting}
                 required
-                className="mt-1 h-4 w-4 shrink-0 rounded border-slate-600 bg-green-50 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-950"
+                className="mt-1 h-4 w-4 shrink-0 rounded border-green-400 bg-green-50 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-green-50"
               />
 
-              <span className="text-sm leading-6 text-slate-400">
+              <span className="text-sm leading-6 text-green-600">
                 Li e aceito os{" "}
                 <Link
                   href="/termos"
@@ -509,7 +509,7 @@ export default function AuthForm({ mode = "login" }: AuthFormProps) {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="flex w-full items-center justify-center rounded-xl bg-emerald-500 px-5 py-3.5 font-bold text-slate-950 transition hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-300 focus:ring-offset-2 focus:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex w-full items-center justify-center rounded-xl bg-emerald-500 px-5 py-3.5 font-bold text-green-900 transition hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-300 focus:ring-offset-2 focus:ring-offset-green-50 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting
             ? isRegister
@@ -521,8 +521,8 @@ export default function AuthForm({ mode = "login" }: AuthFormProps) {
         </button>
       </form>
 
-      <div className="mt-6 border-t border-slate-800 pt-6 text-center">
-        <p className="text-sm text-slate-400">
+      <div className="mt-6 border-t border-green-200 pt-6 text-center">
+        <p className="text-sm text-green-600">
           {isRegister ? "Já possui uma conta?" : "Ainda não possui uma conta?"}{" "}
           <Link
             href={isRegister ? "/login" : "/cadastro"}

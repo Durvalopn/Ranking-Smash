@@ -35,7 +35,7 @@ export default function HomePage() {
             <a href="#regras" className="hover:text-smash-400">Pontuação</a>
           </nav>
           <div className="flex items-center gap-2">
-            <Link href="/login" className="rounded-xl px-3 py-2 text-sm font-semibold text-green-800 hover:bg-slate-800">Entrar</Link>
+            <Link href="/login" className="rounded-xl px-3 py-2 text-sm font-semibold text-green-800 hover:bg-green-100">Entrar</Link>
             <Link href="/cadastro" className="btn-primary px-4">Cadastrar</Link>
           </div>
         </div>

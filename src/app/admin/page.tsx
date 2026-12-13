@@ -87,7 +87,7 @@ export default function AdminPage() {
                   <button
                     type="submit"
                     disabled={savingSeason}
-                    className="rounded-lg bg-emerald-500 px-5 py-2.5 font-semibold text-slate-950 disabled:opacity-50"
+                    className="rounded-lg bg-emerald-500 px-5 py-2.5 font-semibold text-green-900 disabled:opacity-50"
                   >
                     {savingSeason ? "Criando..." : "Criar temporada"}
                   </button>

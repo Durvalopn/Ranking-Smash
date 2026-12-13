@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function TermosPage() {
   return (
-    <main className="mx-auto min-h-screen max-w-3xl px-6 py-12 text-slate-900">
+    <main className="mx-auto min-h-screen max-w-3xl px-6 py-12 text-green-900">
       <Link href="/cadastro" className="text-sm font-semibold text-emerald-700 hover:underline">Voltar ao cadastro</Link>
       <h1 className="mt-8 text-3xl font-bold">Termos de Uso</h1>
       <p className="mt-2 text-sm text-green-700">Última atualização: 22 de outubro de 2026</p>

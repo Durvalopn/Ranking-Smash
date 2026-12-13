@@ -617,8 +617,8 @@ export default function AdminPanel({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-emerald-300">Painel administrativo</p>
-          <h2 className="mt-2 text-2xl font-bold text-white">Rodadas e sorteios</h2>
-          <p className="mt-2 text-slate-400">Gere rodadas, lance resultados e acompanhe os movimentos automáticos de classe.</p>
+          <h2 className="mt-2 text-2xl font-bold text-green-900">Rodadas e sorteios</h2>
+          <p className="mt-2 text-green-600">Gere rodadas, lance resultados e acompanhe os movimentos automáticos de classe.</p>
         </div>
         <div className="flex items-center gap-4">
           <Link href="/admin/resultados" className="text-sm font-semibold text-amber-200">Corrigir resultados</Link>
@@ -631,7 +631,7 @@ export default function AdminPanel({
           type="button"
           onClick={() => void generateRound()}
           disabled={generating || !canGenerate}
-          className="rounded-lg bg-emerald-500 px-4 py-2 font-semibold text-slate-950 disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-lg bg-emerald-500 px-4 py-2 font-semibold text-green-900 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {generating ? "Gerando rodada..." : "Gerar rodada"}
         </button>
@@ -646,7 +646,7 @@ export default function AdminPanel({
       </div>
 
       <div className="mt-6 grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <label className="text-sm text-slate-300">
+        <label className="text-sm text-green-700">
           Temporada
           <select
             value={seasonId}
@@ -655,7 +655,7 @@ export default function AdminPanel({
               clearFeedback();
             }}
             disabled={generating}
-            className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white disabled:opacity-50"
+            className="mt-2 w-full rounded-lg border border-green-300 bg-white px-3 py-2 text-green-900 disabled:opacity-50"
           >
             <option value="">Selecione</option>
             {seasons.map((item) => (
@@ -665,13 +665,13 @@ export default function AdminPanel({
             ))}
           </select>
         </label>
-        <div className="rounded-lg border border-slate-800 bg-slate-950/50 p-4 text-sm text-slate-300">
+        <div className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-700">
           <p>
-            Ativos: <strong className="text-white">{stats.activeAthletes}</strong> · Licenciados:{" "}
-            <strong className="text-white">{stats.licensedAthletes}</strong> · Partidas abertas:{" "}
-            <strong className="text-white">{stats.openMatches}</strong>
+            Ativos: <strong className="text-green-900">{stats.activeAthletes}</strong> · Licenciados:{" "}
+            <strong className="text-green-900">{stats.licensedAthletes}</strong> · Partidas abertas:{" "}
+            <strong className="text-green-900">{stats.openMatches}</strong>
           </p>
-          <p className="mt-2 text-slate-500">
+          <p className="mt-2 text-green-9000">
             {season ? `${seasonRounds.length} rodada(s) gerada(s) nesta temporada.` : "Selecione uma temporada para administrar."}
           </p>
         </div>
@@ -682,10 +682,10 @@ export default function AdminPanel({
 
       <div className="mt-6 grid gap-3 md:grid-cols-2">
         {seasonRounds.map((round) => (
-          <div key={round.id} className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/40 p-4">
+          <div key={round.id} className="flex items-center justify-between rounded-xl border border-green-200 bg-green-50 p-4">
             <div>
-              <p className="font-semibold text-white">Rodada {round.number}</p>
-              <p className="text-sm text-slate-400">
+              <p className="font-semibold text-green-900">Rodada {round.number}</p>
+              <p className="text-sm text-green-600">
                 {round.matchesCount ?? 0} partida(s) · {statusLabel[round.status] ?? round.status} · Finaliza em{" "}
                 {date(round.endsAt)}
               </p>

@@ -99,7 +99,7 @@ export default function DebugTestPage() {
         </div>
 
         {/* Raw JSON */}
-        <div className="mb-8 rounded-lg bg-slate-800 p-6 border border-green-300">
+        <div className="mb-8 rounded-lg bg-green-100 p-6 border border-green-300">
           <h2 className="text-xl font-bold text-green-900 mb-4">📊 JSON Completo da API</h2>
           <div className="bg-green-50 p-4 rounded overflow-x-auto">
             <pre className="text-xs text-green-700 whitespace-pre-wrap break-words">
@@ -110,7 +110,7 @@ export default function DebugTestPage() {
 
         {/* Match Details */}
         {hasMatch && (
-          <div className="mb-8 rounded-lg bg-slate-800 p-6 border border-green-300">
+          <div className="mb-8 rounded-lg bg-green-100 p-6 border border-green-300">
             <h2 className="text-xl font-bold text-green-900 mb-4">🎮 Primeiro Match</h2>
             <div className="grid grid-cols-2 gap-4">
               <div>

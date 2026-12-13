@@ -251,17 +251,17 @@ export default function QuickMatchResult({
 
   if (loading) {
     return (
-      <section className="rounded-2xl border border-slate-800 bg-slate-950/40 p-5">
-        <p className="text-sm text-slate-400">Carregando seu confronto...</p>
+      <section className="rounded-2xl border border-green-200 bg-green-50 p-5">
+        <p className="text-sm text-green-600">Carregando seu confronto...</p>
       </section>
     );
   }
 
   if (!match || !round) {
     return (
-      <section className="rounded-2xl border border-slate-800 bg-slate-950/40 p-5">
-        <h2 className="text-xl font-semibold text-white">Seu confronto</h2>
-        <p className="mt-2 text-sm text-slate-400">Nenhum confronto disponível na rodada atual.</p>
+      <section className="rounded-2xl border border-green-200 bg-green-50 p-5">
+        <h2 className="text-xl font-semibold text-green-900">Seu confronto</h2>
+        <p className="mt-2 text-sm text-green-600">Nenhum confronto disponível na rodada atual.</p>
       </section>
     );
   }
@@ -269,12 +269,12 @@ export default function QuickMatchResult({
   const isBye = !match.athlete_two_id && match.result_type === "double_walkover";
   if (isBye) {
     return (
-      <section className="rounded-2xl border border-emerald-500/30 bg-slate-950/60 p-5 sm:p-6">
+      <section className="rounded-2xl border border-emerald-500/30 bg-green-50 p-5 sm:p-6">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400">Rodada {round.round_number}</p>
-        <h2 className="mt-1 text-xl font-bold text-white">Seu confronto</h2>
+        <h2 className="mt-1 text-xl font-bold text-green-900">Seu confronto</h2>
         <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
           <p className="font-semibold text-emerald-300">BYE nesta rodada</p>
-          <p className="mt-1 text-sm text-slate-300">
+          <p className="mt-1 text-sm text-green-700">
             Você participa da rodada sem adversário, recebe 7 pontos e não altera o saldo de sets ou games. Não precisa lançar resultado.
           </p>
         </div>
@@ -292,14 +292,14 @@ export default function QuickMatchResult({
     match.result_type === "double_walkover";
 
   return (
-    <section className="rounded-2xl border border-emerald-500/30 bg-slate-950/60 p-5 sm:p-6">
+    <section className="rounded-2xl border border-emerald-500/30 bg-green-50 p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400">Rodada {round.round_number}</p>
-          <h2 className="mt-1 text-xl font-bold text-white">Seu confronto</h2>
+          <h2 className="mt-1 text-xl font-bold text-green-900">Seu confronto</h2>
           <div className="mt-2">
-            <p className="text-sm text-slate-300">
-              Você <span className="text-slate-500">vs.</span> <span className="font-semibold text-white">{opponentName}</span>
+            <p className="text-sm text-green-700">
+              Você <span className="text-green-9000">vs.</span> <span className="font-semibold text-green-900">{opponentName}</span>
             </p>
             {opponentWhatsappUrl && (
               <a
@@ -328,9 +328,9 @@ export default function QuickMatchResult({
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Placar</p>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-green-600">Placar</p>
           <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
-            <label className="text-xs text-slate-400">
+            <label className="text-xs text-green-600">
               Você
               <input
                 aria-label="Meus jogos"
@@ -339,11 +339,11 @@ export default function QuickMatchResult({
                 value={myGames}
                 disabled={!scoreEnabled}
                 onChange={(e) => setMyGames(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-green-50 px-3 py-2 text-lg font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-1 w-full rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-lg font-semibold text-green-900 disabled:cursor-not-allowed disabled:opacity-50"
               />
             </label>
-            <span className="pb-2 text-slate-500">x</span>
-            <label className="text-xs text-slate-400">
+            <span className="pb-2 text-green-9000">x</span>
+            <label className="text-xs text-green-600">
               {opponentName}
               <input
                 aria-label="Jogos do adversário"
@@ -352,26 +352,26 @@ export default function QuickMatchResult({
                 value={opponentGames}
                 disabled={!scoreEnabled}
                 onChange={(e) => setOpponentGames(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-green-50 px-3 py-2 text-lg font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-1 w-full rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-lg font-semibold text-green-900 disabled:cursor-not-allowed disabled:opacity-50"
               />
             </label>
           </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="text-xs text-slate-400">
+          <label className="text-xs text-green-600">
             Vencedor
             <select
               value={winner}
               disabled={!canEdit || resultType === "double_walkover"}
               onChange={(e) => setWinner(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-green-50 px-3 py-2 text-white"
+              className="mt-1 w-full rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-green-900"
             >
               <option value="me">Você</option>
               <option value="opponent">{opponentName}</option>
             </select>
           </label>
-          <label className="text-xs text-slate-400">
+          <label className="text-xs text-green-600">
             Tipo
             <select
               value={resultType}
@@ -384,7 +384,7 @@ export default function QuickMatchResult({
                   setOpponentGames("0");
                 }
               }}
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-green-50 px-3 py-2 text-white"
+              className="mt-1 w-full rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-green-900"
             >
               <option value="normal">Normal</option>
               <option value="walkover">WO</option>
@@ -399,13 +399,13 @@ export default function QuickMatchResult({
           type="button"
           disabled={saving}
           onClick={saveResult}
-          className="mt-5 rounded-lg bg-emerald-500 px-5 py-2.5 font-semibold text-slate-950 disabled:opacity-50"
+          className="mt-5 rounded-lg bg-emerald-500 px-5 py-2.5 font-semibold text-green-900 disabled:opacity-50"
         >
           {saving ? "Salvando..." : hasSaved ? "Alterar resultado" : "Salvar resultado"}
         </button>
       )}
 
-      {!canEdit && <p className="mt-4 text-sm text-slate-400">A rodada foi encerrada. O resultado não pode mais ser alterado.</p>}
+      {!canEdit && <p className="mt-4 text-sm text-green-600">A rodada foi encerrada. O resultado não pode mais ser alterado.</p>}
 
       {message && <p className="mt-3 text-sm text-emerald-300">{message}</p>}
       {error && <p className="mt-3 text-sm text-red-300">{error}</p>}

@@ -115,7 +115,7 @@ export default async function DebugDashboardUI() {
         <h1 className="text-4xl font-bold text-emerald-400 mb-8">🔍 DEBUG DASHBOARD</h1>
 
         {/* User Info */}
-        <div className="mb-8 rounded-lg bg-slate-800 p-6 border border-green-300">
+        <div className="mb-8 rounded-lg bg-green-100 p-6 border border-green-300">
           <h2 className="text-xl font-bold text-green-900 mb-4">👤 Seu Perfil</h2>
           <div className="space-y-2 text-green-700">
             <p><span className="font-semibold">Email:</span> {user.email}</p>
@@ -126,7 +126,7 @@ export default async function DebugDashboardUI() {
         </div>
 
         {/* Season & Round Info */}
-        <div className="mb-8 rounded-lg bg-slate-800 p-6 border border-green-300">
+        <div className="mb-8 rounded-lg bg-green-100 p-6 border border-green-300">
           <h2 className="text-xl font-bold text-green-900 mb-4">📅 Temporada & Rodada</h2>
           <div className="space-y-2 text-green-700">
             <p><span className="font-semibold">Temporada:</span> {season.name} ({season.year})</p>
@@ -138,7 +138,7 @@ export default async function DebugDashboardUI() {
         </div>
 
         {/* Matches Info */}
-        <div className="mb-8 rounded-lg bg-slate-800 p-6 border border-green-300">
+        <div className="mb-8 rounded-lg bg-green-100 p-6 border border-green-300">
           <h2 className="text-xl font-bold text-green-900 mb-4">🎮 Matches</h2>
           <div className="space-y-2 text-green-700 mb-4">
             <p><span className="font-semibold">Total de Matches (todas as rodadas):</span> <span className="bg-cyan-500/20 text-cyan-300 px-2 py-1 rounded font-bold">{matches.length}</span></p>
@@ -152,7 +152,7 @@ export default async function DebugDashboardUI() {
           ) : (
             <div className="mt-4 space-y-3">
               {dashboardMatches.map((match, idx) => (
-                <div key={match.id} className="bg-slate-700/50 p-4 rounded border border-green-400">
+                <div key={match.id} className="bg-green-200/50 p-4 rounded border border-green-400">
                   <p className="font-semibold text-green-900 mb-2">Match {idx + 1}</p>
                   <div className="grid grid-cols-2 gap-4 text-sm">
                     <div>
@@ -177,7 +177,7 @@ export default async function DebugDashboardUI() {
         </div>
 
         {/* Maps Info */}
-        <div className="mb-8 rounded-lg bg-slate-800 p-6 border border-green-300">
+        <div className="mb-8 rounded-lg bg-green-100 p-6 border border-green-300">
           <h2 className="text-xl font-bold text-green-900 mb-4">📊 Data Maps</h2>
           <div className="space-y-2 text-green-700">
             <p><span className="font-semibold">Total de Atletas no banco:</span> {allAthletes.length}</p>

@@ -71,7 +71,7 @@ export default function RedefinirSenhaPage() {
         ) : isUpdated ? (
           <div className="mt-6 space-y-5">
             <p role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm leading-6 text-emerald-200">Senha alterada com sucesso.</p>
-            <Link href="/dashboard" className="flex w-full items-center justify-center rounded-xl bg-emerald-500 px-5 py-3 font-bold text-slate-950 transition hover:bg-emerald-400">Continuar para o Ranking Smash</Link>
+            <Link href="/dashboard" className="flex w-full items-center justify-center rounded-xl bg-emerald-500 px-5 py-3 font-bold text-green-900 transition hover:bg-emerald-400">Continuar para o Ranking Smash</Link>
           </div>
         ) : !hasRecoverySession ? (
           <div className="mt-5 space-y-5">
@@ -91,7 +91,7 @@ export default function RedefinirSenhaPage() {
                 <label htmlFor="passwordConfirmation" className="mb-2 block text-sm font-semibold text-green-800">Confirme a nova senha</label>
                 <input id="passwordConfirmation" name="passwordConfirmation" type="password" autoComplete="new-password" required minLength={8} disabled={isLoading} value={passwordConfirmation} onChange={(event) => setPasswordConfirmation(event.target.value)} placeholder="Digite a senha novamente" className="w-full rounded-xl border border-green-300 bg-white/80 px-4 py-3 text-green-900 outline-none transition placeholder:text-green-700 hover:border-green-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 disabled:cursor-not-allowed disabled:opacity-60" />
               </div>
-              <button type="submit" disabled={isLoading} className="flex w-full items-center justify-center rounded-xl bg-emerald-500 px-5 py-3 font-bold text-slate-950 transition hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-4 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60">
+              <button type="submit" disabled={isLoading} className="flex w-full items-center justify-center rounded-xl bg-emerald-500 px-5 py-3 font-bold text-green-900 transition hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-4 focus-visible:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60">
                 {isLoading ? "Salvando..." : "Salvar nova senha"}
               </button>
             </form>

@@ -85,7 +85,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
       >
         <a
           href="#conteudo-principal"
-          className="sr-only fixed left-4 top-4 z-[100] rounded-lg bg-smash-500 px-4 py-2 font-semibold text-slate-950 focus:not-sr-only"
+          className="sr-only fixed left-4 top-4 z-[100] rounded-lg bg-smash-500 px-4 py-2 font-semibold text-green-900 focus:not-sr-only"
         >
           Ir para o conteúdo principal
         </a>

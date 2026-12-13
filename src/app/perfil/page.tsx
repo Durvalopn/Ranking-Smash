@@ -28,13 +28,13 @@ export default async function PerfilPage() {
             <Link href="/dashboard" className="text-sm text-emerald-400 hover:text-emerald-300">← Voltar ao dashboard</Link>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
               <div><h1 className="text-3xl font-bold text-green-900">Meu perfil</h1><p className="mt-2 text-green-600">Confira e corrija seus dados no Ranking Smash.</p></div>
-              <Link href="/editar-perfil" className="rounded-lg bg-emerald-500 px-4 py-2 font-semibold text-slate-950 hover:bg-emerald-400">Editar perfil</Link>
+              <Link href="/editar-perfil" className="rounded-lg bg-emerald-500 px-4 py-2 font-semibold text-green-900 hover:bg-emerald-400">Editar perfil</Link>
             </div>
           </div>
 
           <section className="rounded-2xl border border-green-200 bg-green-50/70 p-6 shadow-xl">
             <div className="flex items-center gap-4 border-b border-green-200 pb-6">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 text-xl font-bold text-slate-950">{initials || "AS"}</div>
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 text-xl font-bold text-green-900">{initials || "AS"}</div>
               <div><h2 className="text-xl font-semibold text-green-900">{fullName}</h2><p className="text-sm text-green-600">{user.email}</p></div>
             </div>
             <dl className="mt-6 grid gap-5 sm:grid-cols-2">
