@@ -55,7 +55,7 @@ async function hasFirstRoundBeenDrawn(db: StatusClient) {
 }
 
 async function recordLicensedPointsForOpenRounds(athleteId: string) {
-  const db = createAdminClient() as any;
+  const db = createAdminClient();
   const { data: seasons, error: seasonsError } = await db
     .from("seasons")
     .select("id")
