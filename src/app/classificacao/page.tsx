@@ -4,29 +4,17 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Navigation from "@/components/Navigation";
 import { createClient } from "@/lib/supabase/client";
-import { isVisibleInStandings } from "@/lib/standings-visibility";
+import { buildAnnualRows, buildFinalsRows, buildOfficialPositions, buildSeasonRows, findChampionKeys, sortRows, sortSeasonRows, type MovementPosition, type StandingRow, type StandingsAssignment, type StandingsEvent, type StandingsMatch, type StandingsSeason } from "@/lib/standings";
 
-type Season={id:string;name:string;year:number;status:string;season_type:string|null};
+type Season=StandingsSeason;
 type Athlete={id:string;user_id:string;status:string};
 type Profile={id:string;full_name:string|null};
-type Assignment={season_id:string;athlete_id:string;class_number:number};
-type Match={id:string;season_id:string;round_id:string;class_number:number;status:string;result_type:string|null;athlete_one_id:string;athlete_two_id:string|null;athlete_one_points:number|null;athlete_two_points:number|null;athlete_one_sets:number|null;athlete_two_sets:number|null;athlete_one_games:number|null;athlete_two_games:number|null;winner_athlete_id:string|null};
-type MatchEvent={season_id:string;round_id:string;athlete_id:string;event_type:string;points:number};
-type MovementPosition={season_id:string;athlete_id:string;from_class:number;final_position:number|null};
-type Row={key:string;athleteId:string;classNumber:number;name:string;points:number;setBalance:number;gameBalance:number;officialPosition:number|null;wins:number;losses:number;matches:number;championSeasons:string[]};
+type Assignment=StandingsAssignment;
+type Match=StandingsMatch;
+type MatchEvent=StandingsEvent;
+type Row=StandingRow;
 
-const finished=["result_submitted","completed","confirmed","walkover"];
 const labels=["1ª Classe","2ª Classe","3ª Classe","4ª Classe","5ª Classe","6ª Classe","Feminino"];
-const sortRows=(rows:Row[])=>[...rows].sort((a,b)=>b.points-a.points||b.wins-a.wins||a.losses-b.losses||a.name.localeCompare(b.name));
-const sortSeasonRows=(rows:Row[])=>[...rows].sort((a,b)=>{
- if(a.officialPosition!==null||b.officialPosition!==null){
-  if(a.officialPosition===null)return 1;
-  if(b.officialPosition===null)return -1;
-  if(a.officialPosition!==b.officialPosition)return a.officialPosition-b.officialPosition;
- }
- return b.points-a.points||b.setBalance-a.setBalance||b.gameBalance-a.gameBalance||a.athleteId.localeCompare(b.athleteId);
-});
-function addMatch(row:Row,m:Match,id:string){const first=m.athlete_one_id===id;row.matches++;row.points+=first?(m.athlete_one_points??0):(m.athlete_two_points??0);row.setBalance+=first?(m.athlete_one_sets??0)-(m.athlete_two_sets??0):(m.athlete_two_sets??0)-(m.athlete_one_sets??0);row.gameBalance+=first?(m.athlete_one_games??0)-(m.athlete_two_games??0):(m.athlete_two_games??0)-(m.athlete_one_games??0);if(m.result_type!=="double_walkover"&&m.winner_athlete_id){if(m.winner_athlete_id===id)row.wins++;else row.losses++}}
 async function loadAllMatches(db:any){
  const rows:Match[]=[];
  const pageSize=1000;
@@ -39,25 +27,6 @@ async function loadAllMatches(db:any){
  }
  return{data:rows,error:null};
 }
-function buildRows(seasonId:string,assignments:Assignment[],matches:Match[],events:MatchEvent[],names:Record<string,string>,statuses:Record<string,string>,positionByKey:Map<string,number>,includeInactive=false){
- const map=new Map<string,Row>();
- for(const a of assignments.filter(x=>x.season_id===seasonId&&isVisibleInStandings(statuses[x.athlete_id],includeInactive))){
-  const key=`${a.athlete_id}:${a.class_number}`;
-    map.set(key,{key,athleteId:a.athlete_id,classNumber:a.class_number,name:names[a.athlete_id]??"Atleta",points:0,setBalance:0,gameBalance:0,officialPosition:positionByKey.get(`${seasonId}:${a.athlete_id}:${a.class_number}`)??null,wins:0,losses:0,matches:0,championSeasons:[]});
- }
- for(const m of matches.filter(x=>x.season_id===seasonId&&finished.includes(x.status))){
-  const a=map.get(`${m.athlete_one_id}:${m.class_number}`);
-  if(a)addMatch(a,m,m.athlete_one_id);
-  if(m.athlete_two_id){const b=map.get(`${m.athlete_two_id}:${m.class_number}`);if(b)addMatch(b,m,m.athlete_two_id)}
- }
- for(const event of events.filter(x=>x.season_id===seasonId)){
-  const assignment=assignments.find(x=>x.season_id===seasonId&&x.athlete_id===event.athlete_id);
-  const row=assignment?map.get(`${event.athlete_id}:${assignment.class_number}`):undefined;
-  if(row)row.points+=event.points;
- }
- return[...map.values()];
-}
-
 export default function ClassificacaoPage(){
  const db=createClient();
  const[tab,setTab]=useState<"season"|"annual"|"finals">("season");
@@ -68,11 +37,11 @@ export default function ClassificacaoPage(){
  const selected=regularSeasons.find(s=>s.id===selectedId);
  const names=useMemo(()=>Object.fromEntries(athletes.map(a=>[a.id,profiles[a.user_id]?.full_name??"Atleta"])),[athletes,profiles]);
  const statuses=useMemo(()=>Object.fromEntries(athletes.map(a=>[a.id,a.status])),[athletes]);
- const positionByKey=useMemo(()=>new Map(movementPositions.filter(m=>m.final_position!==null).map(m=>[`${m.season_id}:${m.athlete_id}:${m.from_class}`,m.final_position as number])),[movementPositions]);
- const seasonRows=useMemo(()=>buildRows(selectedId,assignments,matches,matchEvents,names,statuses,positionByKey),[selectedId,assignments,matches,matchEvents,names,statuses,positionByKey]);
- const championKeys=useMemo(()=>{const out=new Set<string>();for(const s of regularSeasons.filter(x=>x.status==="finished")){const rows=buildRows(s.id,assignments,matches,matchEvents,names,statuses,positionByKey,true);for(let c=1;c<=6;c++){const winner=sortSeasonRows(rows.filter(r=>r.classNumber===c))[0];if(winner)out.add(winner.key)}}return out},[regularSeasons,assignments,matches,matchEvents,names,statuses,positionByKey]);
- const annualRows=useMemo(()=>{const map=new Map<string,Row>();for(const a of assignments.filter(x=>regularSeasons.some(s=>s.id===x.season_id)&&isVisibleInStandings(statuses[x.athlete_id]))){const key=`${a.athlete_id}:${a.class_number}`;if(!map.has(key))map.set(key,{key,athleteId:a.athlete_id,classNumber:a.class_number,name:names[a.athlete_id]??"Atleta",points:0,setBalance:0,gameBalance:0,officialPosition:null,wins:0,losses:0,matches:0,championSeasons:[]})}for(const m of matches.filter(x=>regularSeasons.some(s=>s.id===x.season_id)&&finished.includes(x.status))){const a=map.get(`${m.athlete_one_id}:${m.class_number}`);if(a)addMatch(a,m,m.athlete_one_id);if(m.athlete_two_id){const b=map.get(`${m.athlete_two_id}:${m.class_number}`);if(b)addMatch(b,m,m.athlete_two_id)}}for(const event of matchEvents.filter(x=>regularSeasons.some(s=>s.id===x.season_id))){const assignment=assignments.find(x=>x.season_id===event.season_id&&x.athlete_id===event.athlete_id);const row=assignment?map.get(`${event.athlete_id}:${assignment.class_number}`):undefined;if(row)row.points+=event.points}for(const row of map.values())if(championKeys.has(row.key))row.championSeasons.push("Campeão de temporada");return[...map.values()]},[assignments,matches,matchEvents,regularSeasons,names,statuses,championKeys]);
- const finalsRows=useMemo(()=>{const result:Row[]=[];const used=new Set<string>();for(let c=1;c<=6;c++){const ranked=sortRows(annualRows.filter(r=>r.classNumber===c));const ordered=[...ranked.filter(r=>championKeys.has(r.key)),...ranked.filter(r=>!championKeys.has(r.key))];for(const row of ordered){if(result.filter(x=>x.classNumber===c).length>=8)break;if(used.has(row.athleteId))continue;used.add(row.athleteId);result.push(row)}}return result},[annualRows,championKeys]);
+ const positionByKey=useMemo(()=>buildOfficialPositions(movementPositions),[movementPositions]);
+ const seasonRows=useMemo(()=>buildSeasonRows(selectedId,assignments,matches,matchEvents,names,statuses,positionByKey),[selectedId,assignments,matches,matchEvents,names,statuses,positionByKey]);
+ const championKeys=useMemo(()=>findChampionKeys(regularSeasons,assignments,matches,matchEvents,names,statuses,positionByKey),[regularSeasons,assignments,matches,matchEvents,names,statuses,positionByKey]);
+ const annualRows=useMemo(()=>buildAnnualRows(regularSeasons,assignments,matches,matchEvents,names,statuses,championKeys),[assignments,matches,matchEvents,regularSeasons,names,statuses,championKeys]);
+ const finalsRows=useMemo(()=>buildFinalsRows(annualRows,championKeys),[annualRows,championKeys]);
  type RowSorter=(rows:Row[])=>Row[];
  const renderRows=(rows:Row[],movement=false,finals=false,sorter:RowSorter=sortRows)=>sorter(rows).map((r,i)=>{const qualified=finals;const champion=championKeys.has(r.key);const reason=champion?"champion":"annual";const zone=qualified?(champion?"bg-amber-500/15 text-amber-100":"bg-blue-500/10 text-blue-100"):champion&&tab==="annual"?"bg-amber-500/15 text-amber-100":movement&&r.classNumber>1&&r.classNumber<7&&i<Math.max(1,Math.ceil(rows.length*.2))?"bg-emerald-500/15 text-emerald-100":movement&&r.classNumber<6&&i>=rows.length-Math.max(1,Math.ceil(rows.length*.2))?"bg-red-500/15 text-red-100":"";return <tr key={r.key} className={`border-t border-green-200 ${zone}`}><td className="px-3 py-2 font-semibold">{i+1}</td><td className="px-3 py-2 font-medium">{qualified&&(champion?<span className="mr-2 text-amber-300" title="Entrou como campeão de temporada">🏆</span>:<span className="mr-2 text-blue-300" title="Entrou pela pontuação anual">📊</span>)}{!qualified&&champion&&tab==="annual"&&<span className="mr-2 text-amber-300">🏆</span>}{r.name}{qualified&&<span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-semibold ${reason==="champion"?"bg-amber-500/20 text-amber-200":"bg-blue-500/20 text-blue-200"}`}>{reason==="champion"?"Campeão de temporada":"Pontuação anual"}</span>}{!qualified&&champion&&tab==="annual"&&<span className="ml-2 text-xs font-semibold text-amber-300">Campeão</span>}</td><td className="px-3 py-2">{r.points}</td><td className="px-3 py-2">{r.wins}-{r.losses}</td><td className="px-3 py-2">{r.matches}</td></tr>});
  const renderClass=(c:number,rows:Row[],movement=false,finals=false,sorter:RowSorter=sortRows)=>{const list=sorter(rows.filter(r=>r.classNumber===c));if(!list.length)return null;return <section key={c} className={`rounded-2xl border p-5 ${finals?"border-violet-500/30 bg-violet-950/20":"border-green-200 bg-green-50/70"}`}><div className="flex items-center justify-between"><h2 className="text-xl font-bold text-green-900">{labels[c-1]}</h2><span className="text-sm text-green-600">{list.length} {finals?"elegível(eis)":"atleta(s)"}</span></div><div className="mt-4 overflow-hidden rounded-lg"><table className="w-full text-left text-sm"><thead className="text-green-600"><tr><th className="px-3 py-2">Pos.</th><th className="px-3 py-2">Atleta</th><th className="px-3 py-2">Pontos anuais</th><th className="px-3 py-2">V-D</th><th className="px-3 py-2">Jogos</th></tr></thead><tbody>{renderRows(list,movement,finals,sorter)}</tbody></table></div></section>};

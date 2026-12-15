@@ -16,6 +16,7 @@
     "lint": "next lint",
     "lint:fix": "next lint --fix",
     "type-check": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "check": "npm run type-check && npm run lint && npm run build",
     "seed:feminino": "node scripts/seed-feminino.mjs",
     "clean": "node -e \"const fs=require('fs');['.next','out','coverage'].forEach((dir)=>fs.rmSync(dir,{recursive:true,force:true}))\""

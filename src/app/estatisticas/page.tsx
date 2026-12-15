@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Navigation from "@/components/Navigation";
 import { createClient } from "@/lib/supabase/client";
+import { addMatchToStat as addMatch, emptyStat, FINISHED_MATCH_STATUSES as finishedStatuses, type AthleteStat } from "@/lib/standings";
 
 type Season = { id: string; name: string; year: number; status: string; season_type: string | null };
 type Round = { id: string; season_id: string; round_number: number; name: string; status: string };
@@ -11,28 +12,10 @@ type Athlete = { id: string; user_id: string; current_class: number | null };
 type SeasonClass = { season_id: string; athlete_id: string; class_number: number };
 type Match = { id: string; season_id: string; round_id: string; class_number: number; status: string; result_type: string | null; athlete_one_id: string; athlete_two_id: string | null; athlete_one_sets: number | null; athlete_two_sets: number | null; athlete_one_games: number | null; athlete_two_games: number | null; athlete_one_points: number | null; athlete_two_points: number | null; winner_athlete_id: string | null };
 type MatchEvent = { season_id: string; round_id: string; athlete_id: string; event_type: string; points: number };
-type Stat = { matches: number; wins: number; losses: number; points: number; setsWon: number; setsLost: number; gamesWon: number; gamesLost: number; walkovers: number; doubleWalkovers: number };
+type Stat = AthleteStat;
 type SeasonStat = Stat & { season: Season; classNumbers: number[]; roundsPlayed: number; roundsTotal: number };
 
-const finishedStatuses = ["result_submitted", "completed", "confirmed", "walkover"];
 const classLabels = ["1ª Classe", "2ª Classe", "3ª Classe", "4ª Classe", "5ª Classe", "6ª Classe", "Feminino"];
-const emptyStat = (): Stat => ({ matches: 0, wins: 0, losses: 0, points: 0, setsWon: 0, setsLost: 0, gamesWon: 0, gamesLost: 0, walkovers: 0, doubleWalkovers: 0 });
-
-function addMatch(stat: Stat, match: Match, athleteId: string) {
-  const first = match.athlete_one_id === athleteId;
-  stat.matches += 1;
-  stat.points += first ? match.athlete_one_points ?? 0 : match.athlete_two_points ?? 0;
-  stat.setsWon += first ? match.athlete_one_sets ?? 0 : match.athlete_two_sets ?? 0;
-  stat.setsLost += first ? match.athlete_two_sets ?? 0 : match.athlete_one_sets ?? 0;
-  stat.gamesWon += first ? match.athlete_one_games ?? 0 : match.athlete_two_games ?? 0;
-  stat.gamesLost += first ? match.athlete_two_games ?? 0 : match.athlete_one_games ?? 0;
-  if (match.result_type === "walkover") stat.walkovers += 1;
-  if (match.result_type === "double_walkover" && match.athlete_two_id) stat.doubleWalkovers += 1;
-  if (!["double_walkover", "bye"].includes(match.result_type ?? "") && match.winner_athlete_id) {
-    if (match.winner_athlete_id === athleteId) stat.wins += 1;
-    else stat.losses += 1;
-  }
-}
 
 function percent(value: number, total: number) { return total ? `${Math.round((value / total) * 100)}%` : "0%"; }
 function ratio(won: number, lost: number) { return `${won}-${lost}`; }
