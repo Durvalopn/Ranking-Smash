@@ -16,7 +16,7 @@ const isPromotion = (movement: Movement) => movement.movement_status === "promot
 const isRelegation = (movement: Movement) => movement.movement_status === "relegated" || movement.to_class > movement.from_class;
 
 export default function NotificacoesPage() {
-  const supabase = createClient() as any;
+  const supabase = createClient();
   const [seasons, setSeasons] = useState<Season[]>([]);
   const [rounds, setRounds] = useState<Round[]>([]);
   const [athletes, setAthletes] = useState<Athlete[]>([]);

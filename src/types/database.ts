@@ -1,6 +1,13 @@
 /**
  * Tipos do banco de dados Supabase.
  *
+ * ATENÇÃO: as tabelas match_events, season_athlete_classes,
+ * season_class_movements e finals_entries, as colunas extras de matches e
+ * seasons, os novos valores de status/tipo e as funções RPC marcadas como
+ * "inferidas do código" foram escritos a partir do uso no aplicativo, sem
+ * exportar o esquema real do Supabase. Ao regenerar com o comando abaixo,
+ * confira se nada usado pelo código foi perdido.
+ *
  * Para regenerar automaticamente este arquivo:
  *
  * npx supabase gen types typescript \
@@ -21,11 +28,16 @@ export type AthleteStatus = "active" | "licensed" | "inactive" | "pendente";
 export type SeasonStatus =
   | "draft"
   | "registration"
+  | "planned"
+  | "open"
   | "active"
+  | "closed"
+  | "finished"
   | "completed"
   | "cancelled";
 
 export type SeasonType =
+  | "regular"
   | "australia_open"
   | "roland_garros"
   | "wimbledon"
@@ -34,6 +46,7 @@ export type SeasonType =
 
 export type RoundStatus =
   | "draft"
+  | "planned"
   | "open"
   | "drawn"
   | "closed"
@@ -60,6 +73,7 @@ export type ResultStatus =
 
 export type ResultType =
   | "played"
+  | "normal"
   | "walkover"
   | "double_walkover"
   | "bye"
@@ -79,6 +93,12 @@ export type NotificationType =
   | "finals_qualification";
 
 export type ClassChangeType = "promotion" | "relegation" | "adjustment";
+
+/** Inferido do código: tipos de evento gravados em match_events. */
+export type MatchEventType = "bye" | "licensed" | (string & {});
+
+/** Inferido do código: situação gravada em season_class_movements. */
+export type MovementStatus = "promoted" | "relegated" | "stayed" | "not_eligible" | (string & {});
 
 export type Database = {
   public: {
@@ -181,6 +201,8 @@ export type Database = {
           finals_slots_per_class: number;
           promotion_percentage: number;
           relegation_percentage: number;
+          /** Inferido do código. */
+          class_movement_applied_at: string | null;
           created_by: string | null;
           created_at: string;
           updated_at: string;
@@ -200,6 +222,7 @@ export type Database = {
           finals_slots_per_class?: number;
           promotion_percentage?: number;
           relegation_percentage?: number;
+          class_movement_applied_at?: string | null;
           created_by?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -219,6 +242,7 @@ export type Database = {
           finals_slots_per_class?: number;
           promotion_percentage?: number;
           relegation_percentage?: number;
+          class_movement_applied_at?: string | null;
           created_by?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -360,6 +384,22 @@ export type Database = {
           draw_score: number | null;
           scheduled_at: string | null;
           completed_at: string | null;
+          /** Colunas abaixo inferidas do código. */
+          athlete_one_sets: number | null;
+          athlete_two_sets: number | null;
+          athlete_one_games: number | null;
+          athlete_two_games: number | null;
+          athlete_one_points: number | null;
+          athlete_two_points: number | null;
+          winner_athlete_id: string | null;
+          draw_order: number | null;
+          seed: string | null;
+          draw_cost: number | null;
+          justification: string | null;
+          audit: Json | null;
+          submitted_by: string | null;
+          submitted_at: string | null;
+          confirmed_at: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -379,6 +419,21 @@ export type Database = {
           draw_score?: number | null;
           scheduled_at?: string | null;
           completed_at?: string | null;
+          athlete_one_sets?: number | null;
+          athlete_two_sets?: number | null;
+          athlete_one_games?: number | null;
+          athlete_two_games?: number | null;
+          athlete_one_points?: number | null;
+          athlete_two_points?: number | null;
+          winner_athlete_id?: string | null;
+          draw_order?: number | null;
+          seed?: string | null;
+          draw_cost?: number | null;
+          justification?: string | null;
+          audit?: Json | null;
+          submitted_by?: string | null;
+          submitted_at?: string | null;
+          confirmed_at?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -398,6 +453,21 @@ export type Database = {
           draw_score?: number | null;
           scheduled_at?: string | null;
           completed_at?: string | null;
+          athlete_one_sets?: number | null;
+          athlete_two_sets?: number | null;
+          athlete_one_games?: number | null;
+          athlete_two_games?: number | null;
+          athlete_one_points?: number | null;
+          athlete_two_points?: number | null;
+          winner_athlete_id?: string | null;
+          draw_order?: number | null;
+          seed?: string | null;
+          draw_cost?: number | null;
+          justification?: string | null;
+          audit?: Json | null;
+          submitted_by?: string | null;
+          submitted_at?: string | null;
+          confirmed_at?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -828,6 +898,232 @@ export type Database = {
           },
         ];
       };
+
+      /** Inferido do código: pontos extras por rodada (BYE, licenciado). */
+      match_events: {
+        Row: {
+          id: string;
+          season_id: string;
+          round_id: string;
+          match_id: string | null;
+          athlete_id: string;
+          event_type: MatchEventType;
+          points: number;
+          set_balance_delta: number;
+          game_balance_delta: number;
+          wins_delta: number;
+          losses_delta: number;
+          metadata: Json | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          season_id: string;
+          round_id: string;
+          match_id?: string | null;
+          athlete_id: string;
+          event_type: MatchEventType;
+          points?: number;
+          set_balance_delta?: number;
+          game_balance_delta?: number;
+          wins_delta?: number;
+          losses_delta?: number;
+          metadata?: Json | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          season_id?: string;
+          round_id?: string;
+          match_id?: string | null;
+          athlete_id?: string;
+          event_type?: MatchEventType;
+          points?: number;
+          set_balance_delta?: number;
+          game_balance_delta?: number;
+          wins_delta?: number;
+          losses_delta?: number;
+          metadata?: Json | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "match_events_season_id_fkey";
+            columns: ["season_id"];
+            isOneToOne: false;
+            referencedRelation: "seasons";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "match_events_round_id_fkey";
+            columns: ["round_id"];
+            isOneToOne: false;
+            referencedRelation: "rounds";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "match_events_match_id_fkey";
+            columns: ["match_id"];
+            isOneToOne: false;
+            referencedRelation: "matches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "match_events_athlete_id_fkey";
+            columns: ["athlete_id"];
+            isOneToOne: false;
+            referencedRelation: "athletes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+
+      /** Inferido do código: classe de cada atleta na temporada (único por season_id, athlete_id). */
+      season_athlete_classes: {
+        Row: {
+          season_id: string;
+          athlete_id: string;
+          class_number: number;
+          source: string | null;
+          created_at: string;
+        };
+        Insert: {
+          season_id: string;
+          athlete_id: string;
+          class_number: number;
+          source?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          season_id?: string;
+          athlete_id?: string;
+          class_number?: number;
+          source?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "season_athlete_classes_season_id_fkey";
+            columns: ["season_id"];
+            isOneToOne: false;
+            referencedRelation: "seasons";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "season_athlete_classes_athlete_id_fkey";
+            columns: ["athlete_id"];
+            isOneToOne: false;
+            referencedRelation: "athletes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+
+      /** Inferido do código: acesso e rebaixamento aplicados ao fim da temporada. */
+      season_class_movements: {
+        Row: {
+          id: string;
+          season_id: string;
+          athlete_id: string;
+          from_class: number;
+          to_class: number;
+          movement_status: MovementStatus;
+          final_position: number | null;
+          points: number | null;
+          movement_reason: string | null;
+          description: string | null;
+        };
+        Insert: {
+          id?: string;
+          season_id: string;
+          athlete_id: string;
+          from_class: number;
+          to_class: number;
+          movement_status: MovementStatus;
+          final_position?: number | null;
+          points?: number | null;
+          movement_reason?: string | null;
+          description?: string | null;
+        };
+        Update: {
+          id?: string;
+          season_id?: string;
+          athlete_id?: string;
+          from_class?: number;
+          to_class?: number;
+          movement_status?: MovementStatus;
+          final_position?: number | null;
+          points?: number | null;
+          movement_reason?: string | null;
+          description?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "season_class_movements_season_id_fkey";
+            columns: ["season_id"];
+            isOneToOne: false;
+            referencedRelation: "seasons";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "season_class_movements_athlete_id_fkey";
+            columns: ["athlete_id"];
+            isOneToOne: false;
+            referencedRelation: "athletes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+
+      /** Inferido do código: atletas classificados para o Finals. */
+      finals_entries: {
+        Row: {
+          id: string;
+          season_id: string;
+          class_number: number;
+          athlete_id: string;
+          qualification_reason: string | null;
+          annual_points: number | null;
+          seed: number | null;
+          group_name: string | null;
+        };
+        Insert: {
+          id?: string;
+          season_id: string;
+          class_number: number;
+          athlete_id: string;
+          qualification_reason?: string | null;
+          annual_points?: number | null;
+          seed?: number | null;
+          group_name?: string | null;
+        };
+        Update: {
+          id?: string;
+          season_id?: string;
+          class_number?: number;
+          athlete_id?: string;
+          qualification_reason?: string | null;
+          annual_points?: number | null;
+          seed?: number | null;
+          group_name?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "finals_entries_season_id_fkey";
+            columns: ["season_id"];
+            isOneToOne: false;
+            referencedRelation: "seasons";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "finals_entries_athlete_id_fkey";
+            columns: ["athlete_id"];
+            isOneToOne: false;
+            referencedRelation: "athletes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
 
     Views: {
@@ -918,6 +1214,36 @@ export type Database = {
         Returns: Json;
       };
 
+      /** Inferido do código. */
+      refresh_season_standings: {
+        Args: {
+          p_season_id: string;
+        };
+        Returns: unknown;
+      };
+
+      /** Inferido do código. */
+      apply_season_class_movements: {
+        Args: {
+          p_season_id: string;
+        };
+        Returns: unknown;
+      };
+
+      /** Inferido do código. */
+      generate_finals: {
+        Args: Record<PropertyKey, never>;
+        Returns: unknown;
+      };
+
+      /** Inferido do código: retorna "SEMIFINALS_CREATED", "FINALS_CREATED" ou outro texto. */
+      advance_finals_phase: {
+        Args: {
+          p_season_id: string;
+        };
+        Returns: string;
+      };
+
       is_admin: {
         Args: {
           p_user_id?: string;
@@ -1000,6 +1326,10 @@ export type ClassChange = Tables<"class_changes">;
 export type FinalsQualifier = Tables<"finals_qualifiers">;
 export type Notification = Tables<"notifications">;
 export type AuditLog = Tables<"audit_logs">;
+export type MatchEvent = Tables<"match_events">;
+export type SeasonAthleteClass = Tables<"season_athlete_classes">;
+export type SeasonClassMovement = Tables<"season_class_movements">;
+export type FinalsEntry = Tables<"finals_entries">;
 
 export type AthleteWithProfile = Athlete & {
   profile: Profile;

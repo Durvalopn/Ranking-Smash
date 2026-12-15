@@ -28,7 +28,7 @@ const editableSeasonStatuses = ["registration", "active", "planned", "open"];
 const className = (number: number) => number === 7 ? "Feminino" : `${number}ª Classe`;
 
 export default function AdminResultsPage() {
-  const db = createClient() as any;
+  const db = createClient();
   const [authorized, setAuthorized] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");

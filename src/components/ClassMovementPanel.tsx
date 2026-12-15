@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { FINISHED_MATCH_STATUSES as completedStatuses, previewClassMovement, type MovementPreview } from "@/lib/standings";
 
 type Athlete = { id: string; user_id: string; current_class: number; status: string };
 type Profile = { id: string; full_name: string | null };
@@ -9,10 +10,9 @@ type Season = { id: string; name: string; year: number; status: string; class_mo
 type Round = { id: string; season_id: string; round_number: number; status: string };
 type Match = { season_id: string; round_id: string; athlete_one_id: string; athlete_two_id: string | null; status: string; result_type: string | null; athlete_one_points: number | null; athlete_two_points: number | null; athlete_one_sets: number | null; athlete_two_sets: number | null; athlete_one_games: number | null; athlete_two_games: number | null };
 type MatchEvent = { season_id: string; round_id: string; athlete_id: string; event_type: string; points: number };
-type Decision = { athleteId: string; name: string; fromClass: number; toClass: number; movementStatus: "promoted" | "relegated"; position: number; points: number };
+type Decision = MovementPreview;
 type QueryTable = any;
 
-const completedStatuses = ["result_submitted", "completed", "confirmed", "walkover"];
 const className = (value: number) => value === 7 ? "Feminino" : `${value}ª Classe`;
 
 export default function ClassMovementPanel() {
@@ -65,41 +65,7 @@ export default function ClassMovementPanel() {
 
   const decisions = useMemo<Decision[]>(() => {
     if (!selectedSeason) return [];
-    const closedRoundIds = new Set(rounds.filter((round) => round.season_id === selectedSeason.id && round.status === "closed").map((round) => round.id));
-    const rows = new Map<string, { id: string; name: string; classNumber: number; points: number; sets: number; games: number }>();
-    for (const athlete of athletes) {
-      if (athlete.status !== "active" && athlete.status !== "licensed") continue;
-      rows.set(athlete.id, { id: athlete.id, name: profileMap[athlete.user_id] || "Atleta", classNumber: athlete.current_class, points: 0, sets: 0, games: 0 });
-    }
-    for (const match of matches) {
-      if (match.season_id !== selectedSeason.id || !closedRoundIds.has(match.round_id) || !completedStatuses.includes(match.status)) continue;
-      const one = rows.get(match.athlete_one_id);
-      const two = match.athlete_two_id ? rows.get(match.athlete_two_id) : null;
-      if (!one) continue;
-      one.points += match.athlete_one_points ?? 0;
-      one.sets += (match.athlete_one_sets ?? 0) - (match.athlete_two_sets ?? 0);
-      one.games += (match.athlete_one_games ?? 0) - (match.athlete_two_games ?? 0);
-      if (two) {
-        two.points += match.athlete_two_points ?? 0;
-        two.sets += (match.athlete_two_sets ?? 0) - (match.athlete_one_sets ?? 0);
-        two.games += (match.athlete_two_games ?? 0) - (match.athlete_one_games ?? 0);
-      }
-    }
-    for (const event of matchEvents) {
-      if (event.season_id !== selectedSeason.id || !closedRoundIds.has(event.round_id)) continue;
-      const row = rows.get(event.athlete_id);
-      if (row) row.points += event.points;
-    }
-    const result: Decision[] = [];
-    for (let classNumber = 1; classNumber <= 7; classNumber += 1) {
-      const ranking = [...rows.values()].filter((row) => row.classNumber === classNumber).sort((a, b) => b.points - a.points || b.sets - a.sets || b.games - a.games || a.name.localeCompare(b.name));
-      const slots = Math.ceil(ranking.length * 0.2);
-      ranking.forEach((row, index) => {
-        if (index < slots && classNumber > 1 && classNumber < 7) result.push({ athleteId: row.id, name: row.name, fromClass: classNumber, toClass: classNumber - 1, movementStatus: "promoted", position: index + 1, points: row.points });
-        if (index >= ranking.length - slots && classNumber < 7) result.push({ athleteId: row.id, name: row.name, fromClass: classNumber, toClass: classNumber + 1, movementStatus: "relegated", position: index + 1, points: row.points });
-      });
-    }
-    return result;
+    return previewClassMovement(selectedSeason.id, rounds, athletes, matches, matchEvents, profileMap);
   }, [selectedSeason, rounds, athletes, matches, matchEvents, profileMap]);
 
   const metrics = useMemo(() => ({
