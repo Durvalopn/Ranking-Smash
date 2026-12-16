@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { RefreshCw } from "lucide-react";
+import { Eye, EyeOff, RefreshCw } from "lucide-react";
 import Navigation from "@/components/Navigation";
+import { validateAdminPassword } from "@/lib/admin-password";
 import { createClient } from "@/lib/supabase/client";
 import type { AthleteStatus, Database } from "@/types/database";
 
@@ -66,6 +67,13 @@ export default function AdminPlayersPage() {
   const [matchesLoadError, setMatchesLoadError] = useState(false);
   const [actionError, setActionError] = useState("");
   const [savingId, setSavingId] = useState("");
+  const [actionSuccess, setActionSuccess] = useState("");
+  const [passwordTarget, setPasswordTarget] = useState<Athlete | null>(null);
+  const [newPassword, setNewPassword] = useState("");
+  const [passwordConfirmation, setPasswordConfirmation] = useState("");
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState("");
+  const [savingPassword, setSavingPassword] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -252,6 +260,59 @@ export default function AdminPlayersPage() {
     }
   }
 
+  function openPasswordDialog(athlete: Athlete) {
+    setActionError("");
+    setActionSuccess("");
+    setPasswordError("");
+    setNewPassword("");
+    setPasswordConfirmation("");
+    setShowNewPassword(false);
+    setPasswordTarget(athlete);
+  }
+
+  function closePasswordDialog() {
+    if (savingPassword) return;
+    setPasswordTarget(null);
+    setNewPassword("");
+    setPasswordConfirmation("");
+    setPasswordError("");
+  }
+
+  async function submitPasswordChange(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!passwordTarget) return;
+    const validationError = validateAdminPassword(newPassword, passwordConfirmation);
+    if (validationError) {
+      setPasswordError(validationError);
+      return;
+    }
+    const athlete = passwordTarget;
+    setSavingPassword(true);
+    setSavingId(athlete.id);
+    setPasswordError("");
+    try {
+      const response = await fetch("/api/admin/athletes/password", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ athleteId: athlete.id, password: newPassword }),
+      });
+      const result = await response.json().catch(() => null) as { error?: string } | null;
+      if (!response.ok) {
+        setPasswordError(result?.error ?? "Não foi possível alterar a senha.");
+      } else {
+        setPasswordTarget(null);
+        setNewPassword("");
+        setPasswordConfirmation("");
+        setActionSuccess(`Senha de ${athlete.name} alterada com sucesso.`);
+      }
+    } catch {
+      setPasswordError("Não foi possível alterar a senha.");
+    } finally {
+      setSavingPassword(false);
+      setSavingId("");
+    }
+  }
+
   async function deleteAthlete(athlete: Athlete) {
     if (!window.confirm(`Excluir definitivamente ${athlete.name} (${athlete.email ?? "sem e-mail"})? Esta ação não pode ser desfeita.`)) return;
     setSavingId(athlete.id);
@@ -320,6 +381,7 @@ export default function AdminPlayersPage() {
           ) : (
             <div className="mt-6">
               {actionError && <p className="mb-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-300">{actionError}</p>}
+              {actionSuccess && <p className="mb-4 rounded-lg bg-emerald-500/10 p-3 text-sm text-emerald-700">{actionSuccess}</p>}
               {grouped.map(({ classNumber, athletes: classAthletes }) => (
                 <section key={classNumber} className="border-t border-green-200 py-5">
                   <div className="flex items-center justify-between">
@@ -330,7 +392,7 @@ export default function AdminPlayersPage() {
                     <p className="mt-3 text-sm text-green-500">Nenhum jogador nesta classe.</p>
                   ) : (
                     <div className="mt-3 overflow-x-auto">
-                      <table className="w-full min-w-[1180px] text-left text-sm">
+                      <table className="w-full min-w-[1280px] text-left text-sm">
                         <thead className="text-xs uppercase text-green-500">
                           <tr>
                             <th className="py-2 pr-4">Nome</th>
@@ -396,6 +458,14 @@ export default function AdminPlayersPage() {
                                     <button
                                       type="button"
                                       disabled={savingId === athlete.id}
+                                      onClick={() => openPasswordDialog(athlete)}
+                                      className="rounded-md border border-green-300 px-2 py-1.5 text-xs text-green-800 hover:border-emerald-500 disabled:opacity-50"
+                                    >
+                                      Alterar senha
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={savingId === athlete.id}
                                       onClick={() => void deleteAthlete(athlete)}
                                       className="rounded-md border border-red-500/40 px-2 py-1.5 text-xs text-red-300 hover:bg-red-500/10 disabled:opacity-50"
                                     >
@@ -416,6 +486,75 @@ export default function AdminPlayersPage() {
           )}
         </div>
       </main>
+      {passwordTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="password-dialog-title"
+          onKeyDown={(event) => { if (event.key === "Escape") closePasswordDialog(); }}
+        >
+          <form onSubmit={(event) => void submitPasswordChange(event)} className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+            <h2 id="password-dialog-title" className="text-lg font-semibold text-green-900">Alterar senha</h2>
+            <p className="mt-1 text-sm text-green-600">
+              Defina uma nova senha para {passwordTarget.name}{passwordTarget.email ? ` (${passwordTarget.email})` : ""}. A senha atual não é necessária.
+            </p>
+            <label htmlFor="admin-new-password" className="mt-4 block text-sm font-semibold text-green-800">Nova senha</label>
+            <div className="relative mt-1">
+              <input
+                id="admin-new-password"
+                type={showNewPassword ? "text" : "password"}
+                autoComplete="new-password"
+                autoFocus
+                required
+                value={newPassword}
+                onChange={(event) => setNewPassword(event.target.value)}
+                disabled={savingPassword}
+                className="w-full rounded-md border border-green-300 bg-white py-2 pl-3 pr-10 text-sm text-green-900 disabled:opacity-50"
+              />
+              <button
+                type="button"
+                onClick={() => setShowNewPassword((current) => !current)}
+                aria-label={showNewPassword ? "Ocultar senha" : "Mostrar senha"}
+                aria-pressed={showNewPassword}
+                className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-green-600 hover:text-green-900"
+              >
+                {showNewPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+            <label htmlFor="admin-password-confirmation" className="mt-3 block text-sm font-semibold text-green-800">Confirme a nova senha</label>
+            <input
+              id="admin-password-confirmation"
+              type={showNewPassword ? "text" : "password"}
+              autoComplete="new-password"
+              required
+              value={passwordConfirmation}
+              onChange={(event) => setPasswordConfirmation(event.target.value)}
+              disabled={savingPassword}
+              className="mt-1 w-full rounded-md border border-green-300 bg-white px-3 py-2 text-sm text-green-900 disabled:opacity-50"
+            />
+            <p className="mt-2 text-xs text-green-600">Mínimo de 8 caracteres, com letra maiúscula, letra minúscula e número.</p>
+            {passwordError && <p className="mt-3 rounded-md bg-red-500/10 p-2 text-sm text-red-600">{passwordError}</p>}
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={closePasswordDialog}
+                disabled={savingPassword}
+                className="rounded-md border border-green-300 px-3 py-2 text-sm text-green-800 disabled:opacity-50"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={savingPassword}
+                className="rounded-md bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+              >
+                {savingPassword ? "Salvando..." : "Salvar nova senha"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </>
   );
 }
