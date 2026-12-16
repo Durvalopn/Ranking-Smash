@@ -42,6 +42,7 @@ export default function AthleteDashboard({
 }: Props) {
   const [status, setStatus] = useState(athleteStatus);
   const [canChoosePending, setCanChoosePending] = useState(false);
+  const [firstRoundDrawn, setFirstRoundDrawn] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -53,6 +54,7 @@ export default function AthleteDashboard({
       .then((result) => {
         if (active && typeof result?.canChoosePending === "boolean") {
           setCanChoosePending(result.canChoosePending);
+          setFirstRoundDrawn(!result.canChoosePending);
         }
       })
       .catch(() => {});
@@ -100,6 +102,7 @@ export default function AthleteDashboard({
   const match = matches[0];
   const userIsFirst = Boolean(match && athleteId && match.athlete_one_id === athleteId);
   const isBye = Boolean(match && !match.athlete_two_id);
+  const lockedPending = status === "pendente" && firstRoundDrawn;
   const isLicensedWithoutMatch = !match && status === "licensed";
   const opponent = match?.athlete_two_id
     ? userIsFirst
@@ -153,7 +156,7 @@ export default function AthleteDashboard({
             <select
               value={status}
               onChange={(event) => void changeStatus(event.target.value as "active" | "licensed" | "pendente")}
-              disabled={saving}
+              disabled={saving || lockedPending}
               className="mt-3 rounded-lg border border-green-300 bg-white px-3 py-2 font-semibold text-green-900"
             >
               <option value="active">Ativo</option>
@@ -164,7 +167,9 @@ export default function AthleteDashboard({
               {status === "licensed"
                 ? "Recebe 3 pontos por rodada encerrada."
                 : status === "pendente"
-                  ? "Permanece na classe e fica fora dos sorteios e da classificação."
+                  ? lockedPending
+                    ? "Fora dos sorteios e da classificação nesta temporada. Só o administrador pode alterar este status."
+                    : "Permanece na classe e fica fora dos sorteios e da classificação."
                   : "Participa dos sorteios e da classificação."}
             </p>
           </div>

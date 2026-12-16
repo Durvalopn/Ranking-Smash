@@ -203,10 +203,23 @@ export async function PATCH(request: Request) {
 
   const { data: athlete, error: athleteError } = await userDb
     .from("athletes")
-    .select("id,user_id")
+    .select("id,user_id,status")
     .eq("user_id", user.id)
     .maybeSingle();
   if (athleteError || !athlete) return NextResponse.json({ error: "Jogador não encontrado." }, { status: 404 });
+
+  if (!admin && athlete.status === "pendente" && status !== "pendente") {
+    try {
+      if (await hasFirstRoundBeenDrawn(userDb)) {
+        return NextResponse.json(
+          { error: "Quem estava pendente no sorteio da primeira rodada só pode ter o status alterado pelo administrador." },
+          { status: 409 },
+        );
+      }
+    } catch (error) {
+      return NextResponse.json({ error: error instanceof Error ? error.message : "Não foi possível validar o status." }, { status: 503 });
+    }
+  }
 
   if (status === "pendente") {
     try {
