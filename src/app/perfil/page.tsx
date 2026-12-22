@@ -7,6 +7,13 @@ export const metadata = { title: "Meu perfil", description: "Visualize e edite s
 export const dynamic = "force-dynamic";
 
 type ProfileRecord = { full_name: string | null };
+type AthleteRecord = { current_class: number | null };
+
+function classLabel(value: unknown) {
+  const classNumber = Number(value);
+  if (!Number.isInteger(classNumber) || classNumber < 1 || classNumber > 7) return "Não informada";
+  return classNumber === 7 ? "Feminino" : `${classNumber}ª Classe`;
+}
 
 export default async function PerfilPage() {
   const supabase = await createClient();
@@ -14,9 +21,11 @@ export default async function PerfilPage() {
   if (!user) return null;
 
   const { data: profile } = (await supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle()) as { data: ProfileRecord | null };
+  const { data: athlete } = (await supabase.from("athletes").select("current_class").eq("user_id", user.id).maybeSingle()) as { data: AthleteRecord | null };
   const metadata = user.user_metadata ?? {};
   const fullName = profile?.full_name ?? metadata.full_name ?? user.email?.split("@")[0] ?? "Atleta";
-  const classNumber = metadata.class_number ?? "Não informada";
+  // A classe oficial é a de athletes; a dos metadados é só a escolhida no cadastro.
+  const classNumber = classLabel(athlete?.current_class ?? metadata.class_number);
   const initials = fullName.split(/\s+/).slice(0, 2).map((part: string) => part.charAt(0)).join("").toUpperCase();
 
   return (
