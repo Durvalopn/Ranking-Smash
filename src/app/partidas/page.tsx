@@ -12,13 +12,12 @@ type Match={id:string;season_id:string;round_id:string;class_number:number;athle
 type Athlete={id:string;user_id:string};
 type Profile={id:string;full_name:string|null};
 type ProfilePhone={id:string;phone:string|null};
-type Group={label:string;matches:Match[]};
-type RoundGroup={round:Round;groups:Group[]};
-type SeasonGroup={season:Season;rounds:RoundGroup[]};
 
 const classLabels=["1ª Classe","2ª Classe","3ª Classe","4ª Classe","5ª Classe","6ª Classe","Feminino"];
 const pendingStatuses=["scheduled","pending","awaiting_result","contested"];
+const endedStatuses=["closed","finished","completed","cancelled"];
 
+function roundLabel(round:Round){return round.name||`Rodada ${round.round_number}`}
 function statusLabel(match:Match){
  if(pendingStatuses.includes(match.status)) return "Aguardando resultado";
  if(!match.athlete_two_id&&match.result_type==="double_walkover") return "BYE";
@@ -87,7 +86,7 @@ function MatchCard({match,names,phones}:{match:Match;names:Record<string,string>
 
 export default function PartidasPage(){
  const supabase=createClient();
- const[seasons,setSeasons]=useState<Season[]>([]),[rounds,setRounds]=useState<Round[]>([]),[matches,setMatches]=useState<Match[]>([]),[names,setNames]=useState<Record<string,string>>({}),[phones,setPhones]=useState<Record<string,string|null>>({}),[seasonFilter,setSeasonFilter]=useState("all"),[loading,setLoading]=useState(true),[error,setError]=useState("");
+ const[seasons,setSeasons]=useState<Season[]>([]),[rounds,setRounds]=useState<Round[]>([]),[matches,setMatches]=useState<Match[]>([]),[names,setNames]=useState<Record<string,string>>({}),[phones,setPhones]=useState<Record<string,string|null>>({}),[seasonFilter,setSeasonFilter]=useState(""),[roundFilter,setRoundFilter]=useState(""),[classFilter,setClassFilter]=useState(0),[loading,setLoading]=useState(true),[error,setError]=useState("");
  useEffect(()=>{
   let mounted=true;
   async function load(){
@@ -142,9 +141,28 @@ export default function PartidasPage(){
   void load();
   return()=>{mounted=false};
  },[supabase]);
- const visibleSeasons=useMemo(()=>seasonFilter==="all"?seasons:seasons.filter(s=>s.id===seasonFilter),[seasonFilter,seasons]);
- const grouped=useMemo<SeasonGroup[]>(()=>visibleSeasons.map(season=>{const seasonRounds=rounds.filter(r=>r.season_id===season.id).map(round=>{const roundMatches=matches.filter(m=>m.round_id===round.id);const groups=classLabels.map((label,index)=>({label,matches:roundMatches.filter(m=>m.class_number===index+1)})).filter(g=>g.matches.length);return{round,groups}}).filter(g=>g.groups.length>0);return{season,rounds:seasonRounds}}).filter(g=>g.rounds.length>0),[visibleSeasons,rounds,matches]);
- const totalMatches=grouped.reduce((sum,s)=>sum+s.rounds.reduce((rTotal,r)=>rTotal+r.groups.reduce((gTotal,g)=>gTotal+g.matches.length,0),0),0);
- const openMatches=matches.filter(m=>pendingStatuses.includes(m.status)).length;
- return <><Navigation/><main className="page-container py-10"><div className="mx-auto max-w-7xl"><div className="flex flex-wrap items-end justify-between gap-4"><div><Link href="/dashboard" className="text-sm text-emerald-400">← Voltar ao dashboard</Link><h1 className="mt-4 text-3xl font-bold text-green-900">Partidas</h1><p className="mt-2 text-green-600">Consulte os confrontos por temporada, rodada e classe.</p></div><label className="text-sm text-green-700">Temporada<select value={seasonFilter} onChange={e=>setSeasonFilter(e.target.value)} className="mt-2 block min-w-56 rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-green-900"><option value="all">Todas as temporadas</option>{seasons.map(s=><option key={s.id} value={s.id}>{s.name} {s.year}</option>)}</select></label></div><div className="mt-6 grid gap-3 sm:grid-cols-3"><div className="rounded-xl border border-blue-500/20 bg-blue-500/5 p-4"><strong className="text-xl text-green-900">{totalMatches}</strong><span className="ml-2 text-sm text-green-600">partidas exibidas</span></div><div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4"><strong className="text-xl text-green-900">{grouped.length}</strong><span className="ml-2 text-sm text-green-600">temporada(s)</span></div><div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4"><strong className="text-xl text-green-900">{openMatches}</strong><span className="ml-2 text-sm text-green-600">aguardando resultado</span></div></div>{loading?<section className="mt-8 rounded-2xl bg-green-50/70 p-8 text-center text-green-600">Carregando partidas...</section>:error?<section className="mt-8 rounded-2xl bg-red-500/10 p-8 text-center text-red-300">{error}</section>:!grouped.length?<section className="mt-8 rounded-2xl bg-green-50/70 p-8 text-center text-green-600">Nenhuma partida encontrada para o filtro selecionado.</section>:<div className="mt-8 space-y-5">{grouped.map(({season,rounds:seasonRounds})=><details key={season.id} open={seasonFilter!=="all"} className="group rounded-2xl border border-green-200 bg-green-50/70 shadow-xl"><summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-5"><div><p className="text-xs uppercase tracking-widest text-emerald-400">{season.season_type==="finals"?"Finais":"Temporada regular"}</p><h2 className="mt-1 text-2xl font-bold text-green-900">{season.name} {season.year}</h2></div><div className="flex items-center gap-3"><span className={`rounded-full px-3 py-1 text-xs ${season.status==="finished"?"bg-emerald-500/15 text-emerald-300":"bg-amber-500/15 text-amber-300"}`}>{season.status==="finished"?"Encerrada":"Em andamento"}</span><span className="text-green-500 transition group-open:rotate-180">⌄</span></div></summary><div className="space-y-4 border-t border-green-200 p-4 sm:p-5">{seasonRounds.map(({round,groups})=><details key={round.id} open={seasonFilter!=="all"} className="rounded-xl border border-green-200 bg-white/40"><summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4"><div><h3 className="text-lg font-semibold text-green-900">{round.name||`Rodada ${round.round_number}`}</h3><p className="mt-1 text-sm text-green-600">{groups.reduce((sum,g)=>sum+g.matches.length,0)} confronto(s) · {round.status==="closed"?"Encerrada":"Em andamento"}</p></div><span className="rounded-full border border-green-300 px-3 py-1 text-xs text-green-600">Rodada {round.round_number}</span></summary><div className="space-y-5 border-t border-green-200 p-4">{groups.map(group=><section key={group.label}><div className="mb-3 flex items-center justify-between"><h4 className="font-semibold text-emerald-300">{group.label}</h4><span className="text-xs text-green-500">{group.matches.length} confronto(s)</span></div><div className="grid gap-3 lg:grid-cols-2">{group.matches.map(match=><MatchCard key={match.id} match={match} names={names} phones={phones}/>)}</div></section>)}</div></details>)}</div></details>)}</div>}</div></main></>;
+ const season=useMemo(()=>{
+  const chosen=seasons.find(s=>s.id===seasonFilter);
+  if(chosen)return chosen;
+  const newestFirst=[...seasons].reverse();
+  const withMatches=newestFirst.filter(s=>matches.some(m=>m.season_id===s.id));
+  return withMatches.find(s=>!endedStatuses.includes(s.status))??withMatches[0]??newestFirst[0];
+ },[seasons,matches,seasonFilter]);
+ const seasonRounds=useMemo(()=>rounds.filter(r=>r.season_id===season?.id&&matches.some(m=>m.round_id===r.id)),[rounds,matches,season]);
+ const round=seasonRounds.find(r=>r.id===roundFilter)??seasonRounds.find(r=>!endedStatuses.includes(r.status))??seasonRounds[seasonRounds.length-1];
+ const roundMatches=useMemo(()=>matches.filter(m=>m.round_id===round?.id),[matches,round]);
+ const classes=classLabels.map((label,index)=>({label,number:index+1,count:roundMatches.filter(m=>m.class_number===index+1).length})).filter(c=>c.count);
+ const selectedClass=classes.find(c=>c.number===classFilter)??classes[0];
+ const shown=roundMatches.filter(m=>m.class_number===selectedClass?.number);
+ const open=shown.filter(m=>pendingStatuses.includes(m.status)).length;
+ const pill=(active:boolean)=>`min-h-11 rounded-xl border px-4 py-2 text-sm font-semibold transition ${active?"border-green-700 bg-green-700 text-white shadow-md":"border-green-300 bg-white text-green-800 hover:border-green-500 hover:bg-green-50"}`;
+ return <><Navigation/><main className="page-container py-10"><div className="mx-auto max-w-7xl">
+  <div className="flex flex-wrap items-end justify-between gap-4"><div><Link href="/dashboard" className="text-sm text-emerald-400">← Voltar ao dashboard</Link><h1 className="mt-4 text-3xl font-bold text-green-900">Partidas</h1><p className="mt-2 text-green-600">Escolha a rodada e a classe para ver os confrontos.</p></div><label className="text-sm text-green-700">Temporada<select value={season?.id??""} onChange={e=>{setSeasonFilter(e.target.value);setRoundFilter("")}} className="mt-2 block min-w-56 rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-green-900">{seasons.map(s=><option key={s.id} value={s.id}>{s.name} {s.year}</option>)}</select></label></div>
+  {loading?<section className="mt-8 rounded-2xl bg-green-50/70 p-8 text-center text-green-600">Carregando partidas...</section>:error?<section className="mt-8 rounded-2xl bg-red-500/10 p-8 text-center text-red-300">{error}</section>:!round?<section className="mt-8 rounded-2xl bg-green-50/70 p-8 text-center text-green-600">Nenhuma partida encontrada nesta temporada.</section>:<>
+  <section className="mt-6 space-y-5 rounded-2xl border border-green-200 bg-green-50/70 p-4 sm:p-5">
+   <div><h2 className="text-sm font-semibold text-green-900">1. Escolha a rodada</h2><div className="mt-3 flex flex-wrap gap-2">{seasonRounds.map(r=><button key={r.id} type="button" aria-pressed={r.id===round.id} onClick={()=>setRoundFilter(r.id)} className={pill(r.id===round.id)}>{roundLabel(r)}</button>)}</div></div>
+   <div className="border-t border-green-200 pt-5"><h2 className="text-sm font-semibold text-green-900">2. Escolha a classe</h2><div className="mt-3 flex flex-wrap gap-2">{classes.map(c=><button key={c.number} type="button" aria-pressed={c.number===selectedClass?.number} onClick={()=>setClassFilter(c.number)} className={pill(c.number===selectedClass?.number)}>{c.label}</button>)}</div></div>
+  </section>
+  <section className="mt-8"><div className="mb-4 flex flex-wrap items-end justify-between gap-2"><h2 className="text-2xl font-bold text-green-900">{roundLabel(round)} · {selectedClass?.label}</h2><p className="text-sm text-green-700">{shown.length} {shown.length===1?"confronto":"confrontos"} · {open} aguardando resultado</p></div><div className="grid gap-3 lg:grid-cols-2">{shown.map(match=><MatchCard key={match.id} match={match} names={names} phones={phones}/>)}</div></section></>}
+ </div></main></>;
 }
