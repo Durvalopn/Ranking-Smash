@@ -621,8 +621,8 @@ export default function AdminPanel({
           <p className="mt-2 text-green-600">Gere rodadas, lance resultados e acompanhe os movimentos automáticos de classe.</p>
         </div>
         <div className="flex items-center gap-4">
-          <Link href="/admin/resultados" className="text-sm font-semibold text-amber-200">Corrigir resultados</Link>
-          <Link href="/classificacao" className="text-sm font-semibold text-emerald-300">Ver classificação</Link>
+          <Link href="/admin/resultados" className="inline-flex min-h-11 items-center rounded-lg border border-green-700 bg-white px-4 py-2 text-sm font-semibold text-green-800 transition hover:bg-green-50">Corrigir resultados</Link>
+          <Link href="/classificacao" className="text-sm font-semibold text-green-700 hover:underline">Ver classificação</Link>
         </div>
       </div>
 
