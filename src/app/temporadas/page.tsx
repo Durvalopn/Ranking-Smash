@@ -1,10 +1,48 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import Navigation from "@/components/Navigation";
+import { AthletePage, BackLink, Badge, Card, CardTitle, Notice, PageTitle } from "@/components/athlete/ui";
+import { seasonStatusLabel, seasonTitle } from "@/lib/athlete-view";
 import { createClient } from "@/lib/supabase/client";
 
-type Season={id:string;name:string;year:number;status:string;season_type:string;rounds_count:number};
-export default function TemporadasPage(){const supabase=createClient();const [seasons,setSeasons]=useState<Season[]>([]);const [loading,setLoading]=useState(true);const [error,setError]=useState("");useEffect(()=>{let active=true;(async()=>{const {data,error:queryError}=await supabase.from("seasons").select("id,name,year,status,season_type,rounds_count").neq("season_type","finals").order("created_at",{ascending:true});if(!active)return;if(queryError){setError("Não foi possível carregar as temporadas.");setLoading(false);return;}setSeasons((data??[]) as Season[]);setLoading(false);})();return()=>{active=false;};},[supabase]);return <><Navigation/><main className="page-container py-10"><div className="mx-auto max-w-5xl"><Link href="/dashboard" className="text-sm text-emerald-400">← Voltar ao dashboard</Link><h1 className="mt-4 text-3xl font-bold text-green-900">Temporadas</h1><p className="mt-2 text-green-600">Temporadas regulares do circuito. O Finals é gerado e conduzido exclusivamente na Administração.</p>{loading?<section className="mt-8 rounded-2xl bg-green-50/70 p-8 text-center text-green-600">Carregando temporadas...</section>:error?<section className="mt-8 rounded-2xl bg-red-500/10 p-8 text-center text-red-300">{error}</section>:<div className="mt-8 space-y-4">{seasons.map(season=><section key={season.id} className="rounded-2xl border border-green-200 bg-green-50/70 p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold text-green-900">{season.name} {season.year}</h2><p className="mt-1 text-sm text-green-600">{season.rounds_count} rodada(s) · {season.status}</p></div><span className={`rounded-full px-3 py-1 text-xs ${season.status==="finished"?"bg-emerald-500/20 text-emerald-300":"bg-amber-500/20 text-amber-200"}`}>{season.status==="finished"?"Encerrada":"Em andamento"}</span></div></section>)}{seasons.length===0&&<section className="rounded-2xl bg-green-50/70 p-8 text-center text-green-600">Nenhuma temporada regular encontrada.</section>}</div>}</div></main></>;
+type Season = { id: string; name: string; year: number; status: string; rounds_count: number };
+
+export default function TemporadasPage() {
+  const supabase = createClient();
+  const [seasons, setSeasons] = useState<Season[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      const { data, error: queryError } = await supabase.from("seasons").select("id,name,year,status,rounds_count").neq("season_type", "finals").order("created_at", { ascending: true });
+      if (!active) return;
+      if (queryError) setError("Não foi possível carregar as temporadas.");
+      setSeasons((data ?? []) as Season[]);
+      setLoading(false);
+    })();
+    return () => { active = false; };
+  }, [supabase]);
+
+  return (
+    <AthletePage narrow>
+      <BackLink href="/perfil">Perfil</BackLink>
+      <PageTitle>Temporadas</PageTitle>
+      {loading ? <Notice>Carregando temporadas...</Notice> : error ? <Notice tone="error">{error}</Notice> : !seasons.length ? <Notice>Nenhuma temporada cadastrada.</Notice> : seasons.map((season) => {
+        const label = seasonStatusLabel(season.status);
+        return (
+          <Card key={season.id}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <CardTitle>{seasonTitle(season)}</CardTitle>
+                <p className="text-sm text-slate-600">{season.rounds_count} {season.rounds_count === 1 ? "rodada" : "rodadas"}</p>
+              </div>
+              <Badge tone={label === "Em andamento" ? "warning" : label === "Encerrada" ? "success" : "info"}>{label}</Badge>
+            </div>
+          </Card>
+        );
+      })}
+    </AthletePage>
+  );
 }

@@ -254,6 +254,29 @@
 }
 
 /* =========================================================
+   Telas com o menu do aplicativo
+   ========================================================= */
+
+.app-bottom-nav {
+  padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+}
+
+body:has(.athlete-page) {
+  background-color: #f6faf7;
+}
+
+/* Termos e Privacidade ficam no Perfil quando o usuário está no aplicativo. */
+body:has(.app-bottom-nav) > div > footer {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  body:has(.app-bottom-nav) #conteudo-principal {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* =========================================================
    Preenchimento automático dos navegadores
    ========================================================= */
 

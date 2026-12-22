@@ -4,7 +4,7 @@ import type { Database } from "@/types/database";
 
 const ADMIN_EMAIL = "eng.durvalneto@gmail.com";
 const AUTH_ROUTES = ["/login", "/cadastro", "/esqueci-minha-senha", "/redefinir-senha"];
-const PROTECTED_ROUTES = ["/dashboard", "/perfil", "/partidas", "/classificacao", "/notificacoes", "/historico"];
+const PROTECTED_ROUTES = ["/dashboard", "/perfil", "/partidas", "/classificacao", "/notificacoes", "/historico", "/desempenho", "/estatisticas", "/temporadas", "/resultados", "/editar-perfil"];
 const ADMIN_ROUTES = ["/admin"];
 
 type CookieToSet = { name: string; value: string; options?: unknown };
