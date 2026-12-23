@@ -46,6 +46,8 @@ export default async function RegistrarResultadoPage() {
           type,
           myGames: (first ? match.athlete_one_games : match.athlete_two_games) ?? 0,
           opponentGames: (first ? match.athlete_two_games : match.athlete_one_games) ?? 0,
+          myTiebreak: (first ? match.athlete_one_tiebreak : match.athlete_two_tiebreak) ?? 0,
+          opponentTiebreak: (first ? match.athlete_two_tiebreak : match.athlete_one_tiebreak) ?? 0,
           walkoverWinner: type === "walkover" && match.winner_athlete_id ? (match.winner_athlete_id === athlete.id ? "me" : "opponent") : null,
         }}
       />

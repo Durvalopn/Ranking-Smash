@@ -389,6 +389,8 @@ export type Database = {
           athlete_two_sets: number | null;
           athlete_one_games: number | null;
           athlete_two_games: number | null;
+          athlete_one_tiebreak: number | null;
+          athlete_two_tiebreak: number | null;
           athlete_one_points: number | null;
           athlete_two_points: number | null;
           winner_athlete_id: string | null;
@@ -423,6 +425,8 @@ export type Database = {
           athlete_two_sets?: number | null;
           athlete_one_games?: number | null;
           athlete_two_games?: number | null;
+          athlete_one_tiebreak?: number | null;
+          athlete_two_tiebreak?: number | null;
           athlete_one_points?: number | null;
           athlete_two_points?: number | null;
           winner_athlete_id?: string | null;
@@ -457,6 +461,8 @@ export type Database = {
           athlete_two_sets?: number | null;
           athlete_one_games?: number | null;
           athlete_two_games?: number | null;
+          athlete_one_tiebreak?: number | null;
+          athlete_two_tiebreak?: number | null;
           athlete_one_points?: number | null;
           athlete_two_points?: number | null;
           winner_athlete_id?: string | null;

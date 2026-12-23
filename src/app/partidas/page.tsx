@@ -11,7 +11,7 @@ import { whatsappUrl } from "@/lib/whatsapp";
 
 type Season={id:string;name:string;year:number;status:string;season_type:string|null;created_at?:string};
 type Round={id:string;season_id:string;round_number:number;name:string;status:string};
-type Match={id:string;season_id:string;round_id:string;class_number:number;athlete_one_id:string;athlete_two_id:string|null;status:string;result_type:string|null;athlete_one_sets:number|null;athlete_two_sets:number|null;athlete_one_games:number|null;athlete_two_games:number|null;athlete_one_points:number|null;athlete_two_points:number|null;winner_athlete_id:string|null;draw_order:number|null};
+type Match={id:string;season_id:string;round_id:string;class_number:number;athlete_one_id:string;athlete_two_id:string|null;status:string;result_type:string|null;athlete_one_sets:number|null;athlete_two_sets:number|null;athlete_one_games:number|null;athlete_two_games:number|null;athlete_one_tiebreak:number|null;athlete_two_tiebreak:number|null;athlete_one_points:number|null;athlete_two_points:number|null;winner_athlete_id:string|null;draw_order:number|null};
 type Athlete={id:string;user_id:string};
 type Profile={id:string;full_name:string|null};
 type ProfilePhone={id:string;phone:string|null};
@@ -36,8 +36,8 @@ function MatchCard({match,names,phones,ownId}:{match:Match;names:Record<string,s
  const bye=isBye(match);
  const showScore=!pending&&!bye&&match.result_type!=="walkover"&&match.result_type!=="double_walkover";
  const sides=[
-  {id:match.athlete_one_id,games:match.athlete_one_games},
-  ...(match.athlete_two_id?[{id:match.athlete_two_id,games:match.athlete_two_games}]:[]),
+  {id:match.athlete_one_id,games:match.athlete_one_games,tiebreak:match.athlete_one_tiebreak},
+  ...(match.athlete_two_id?[{id:match.athlete_two_id,games:match.athlete_two_games,tiebreak:match.athlete_two_tiebreak}]:[]),
  ].sort((a,b)=>Number(b.id===ownId)-Number(a.id===ownId));
  return <article className={`rounded-2xl p-4 ${own?"border-2 border-green-700 bg-green-50":"border border-green-200 bg-white"}`}>
   <div className="mb-3 flex items-center justify-between gap-2"><span className={`text-xs font-semibold ${own?"text-green-800":"text-slate-600"}`}>{own?"Seu jogo":`Confronto ${match.draw_order??"-"}`}</span>{matchBadge(match)}</div>
@@ -53,6 +53,7 @@ function MatchCard({match,names,phones,ownId}:{match:Match;names:Record<string,s
     {whatsapp&&<a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label={`Chamar ${name} no WhatsApp`} title={`Chamar ${name} no WhatsApp`} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-green-100 text-green-800 hover:bg-green-200"><WhatsAppIcon/></a>}
    </div>;
   })}</div>
+  {showScore&&sides.every(side=>side.tiebreak!=null)&&<p className="text-right text-sm text-slate-600">Tiebreak: {sides.map(side=>side.tiebreak).join(" × ")}</p>}
   {bye&&<p className="text-sm text-slate-600">Folga nesta rodada.</p>}
  </article>;
 }
@@ -77,7 +78,7 @@ export default function PartidasPage(){
    const pageSize=1000;
    for(let from=0;;from+=pageSize){
     const{data,error:matchError}=await supabase.from("matches")
-     .select("id,season_id,round_id,class_number,athlete_one_id,athlete_two_id,status,result_type,athlete_one_sets,athlete_two_sets,athlete_one_games,athlete_two_games,athlete_one_points,athlete_two_points,winner_athlete_id,draw_order")
+     .select("id,season_id,round_id,class_number,athlete_one_id,athlete_two_id,status,result_type,athlete_one_sets,athlete_two_sets,athlete_one_games,athlete_two_games,athlete_one_tiebreak,athlete_two_tiebreak,athlete_one_points,athlete_two_points,winner_athlete_id,draw_order")
      .order("draw_order",{ascending:true})
     .order("id",{ascending:true})
      .range(from,from+pageSize-1);
