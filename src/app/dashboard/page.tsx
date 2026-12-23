@@ -5,7 +5,7 @@ import StatusControl from "@/components/athlete/StatusControl";
 import { AthletePage, Avatar, Card, CardTitle, GameRow, Notice, WhatsAppIcon, primaryButton, secondaryButton, type GameLine } from "@/components/athlete/ui";
 import { classTitle, deadlineLabel, seasonTitle } from "@/lib/athlete-view";
 import { canSubmitResult, loadCurrentMatch, loadOpponent, type CurrentAthlete, type CurrentMatch } from "@/lib/current-match";
-import { isBye, isPending } from "@/lib/match-result";
+import { gamesScore, isBye, isPending } from "@/lib/match-result";
 import { getOpponentId } from "@/lib/opponent";
 import { buildOfficialPositions, buildSeasonRows, isFinishedMatch, sortSeasonRows, type MovementPosition, type StandingsAssignment, type StandingsEvent, type StandingsMatch } from "@/lib/standings";
 import { createClient } from "@/lib/supabase/server";
@@ -70,13 +70,11 @@ function gameLine(match: CurrentMatch, athleteId: string, roundNumber: number, n
   const first = match.athlete_one_id === athleteId;
   const bye = isBye(match);
   const points = (first ? match.athlete_one_points : match.athlete_two_points) ?? 0;
-  const mine = (first ? match.athlete_one_games : match.athlete_two_games) ?? 0;
-  const other = (first ? match.athlete_two_games : match.athlete_one_games) ?? 0;
   return {
     id: match.id,
     opponent: bye ? "BYE" : names[getOpponentId(match, athleteId) ?? ""] ?? "Atleta",
     detail: `Rodada ${roundNumber} · +${bye ? points || 7 : points} pontos`,
-    score: bye ? "Folga" : match.result_type === "double_walkover" ? "WO duplo" : match.result_type === "walkover" ? "WO" : `${mine} × ${other}`,
+    score: bye ? "Folga" : match.result_type === "double_walkover" ? "WO duplo" : match.result_type === "walkover" ? "WO" : gamesScore(match, first ? "one" : "two"),
     outcome: bye || !match.winner_athlete_id ? "none" : match.winner_athlete_id === athleteId ? "win" : "loss",
   };
 }

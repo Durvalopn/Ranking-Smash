@@ -22,6 +22,8 @@ type Match = {
   athlete_two_sets: number | null;
   athlete_one_games: number | null;
   athlete_two_games: number | null;
+  athlete_one_tiebreak: number | null;
+  athlete_two_tiebreak: number | null;
   athlete_one_points: number | null;
   athlete_two_points: number | null;
   winner_athlete_id: string | null;
@@ -32,7 +34,7 @@ type Profile = { id: string; full_name: string | null };
 const ADMIN_EMAIL = "eng.durvalneto@gmail.com";
 const editableSeasonStatuses = ["registration", "active", "planned", "open"];
 const endedRoundStatuses = ["closed", "finished", "completed", "cancelled"];
-const matchColumns = "id,round_id,class_number,draw_order,athlete_one_id,athlete_two_id,status,result_type,athlete_one_sets,athlete_two_sets,athlete_one_games,athlete_two_games,athlete_one_points,athlete_two_points,winner_athlete_id";
+const matchColumns = "id,round_id,class_number,draw_order,athlete_one_id,athlete_two_id,status,result_type,athlete_one_sets,athlete_two_sets,athlete_one_games,athlete_two_games,athlete_one_tiebreak,athlete_two_tiebreak,athlete_one_points,athlete_two_points,winner_athlete_id";
 const pill = (active: boolean) => `min-h-11 rounded-xl border px-4 py-2 text-sm font-semibold transition ${active ? "border-green-700 bg-green-700 text-white shadow-md" : "border-green-300 bg-white text-green-800 hover:border-green-500 hover:bg-green-50"}`;
 
 function MatchCard({ match, names }: { match: Match; names: Record<string, string> }) {

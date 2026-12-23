@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AthletePage, Card, CardTitle, GameRow, Notice, PageTitle, SelectField, type GameLine } from "@/components/athlete/ui";
 import { classTitle, seasonTitle } from "@/lib/athlete-view";
-import { isBye } from "@/lib/match-result";
+import { gamesScore, isBye } from "@/lib/match-result";
 import { getOpponentId } from "@/lib/opponent";
 import { addMatchToStat, emptyStat, FINISHED_MATCH_STATUSES, type AthleteStat } from "@/lib/standings";
 import { createClient } from "@/lib/supabase/client";
@@ -11,7 +11,7 @@ import { createClient } from "@/lib/supabase/client";
 type Season = { id: string; name: string; year: number; status: string; season_type: string | null };
 type Round = { id: string; season_id: string; round_number: number; status: string };
 type SeasonClass = { season_id: string; class_number: number };
-type Match = { id: string; season_id: string; round_id: string; class_number: number; status: string; result_type: string | null; athlete_one_id: string; athlete_two_id: string | null; athlete_one_sets: number | null; athlete_two_sets: number | null; athlete_one_games: number | null; athlete_two_games: number | null; athlete_one_points: number | null; athlete_two_points: number | null; winner_athlete_id: string | null };
+type Match = { id: string; season_id: string; round_id: string; class_number: number; status: string; result_type: string | null; athlete_one_id: string; athlete_two_id: string | null; athlete_one_sets: number | null; athlete_two_sets: number | null; athlete_one_games: number | null; athlete_two_games: number | null; athlete_one_tiebreak: number | null; athlete_two_tiebreak: number | null; athlete_one_points: number | null; athlete_two_points: number | null; winner_athlete_id: string | null };
 type MatchEvent = { id: string; season_id: string; round_id: string; event_type: string; points: number };
 type Loaded = { athleteId: string; seasons: Season[]; rounds: Round[]; classes: SeasonClass[]; matches: Match[]; events: MatchEvent[]; names: Record<string, string> };
 type SeasonSummary = { season: Season; stat: AthleteStat; classNumbers: number[]; closedRounds: number; totalRounds: number; games: GameLine[] };
@@ -25,14 +25,12 @@ function matchLine(match: Match, round: Round, data: Loaded): GameLine {
   const bye = isBye(match);
   const own = (first ? match.athlete_one_points : match.athlete_two_points) ?? 0;
   const byeEvent = data.events.find((event) => event.event_type === "bye" && event.round_id === match.round_id);
-  const mine = (first ? match.athlete_one_games : match.athlete_two_games) ?? 0;
-  const other = (first ? match.athlete_two_games : match.athlete_one_games) ?? 0;
   const detail = `Rodada ${round.round_number} · ${points(bye ? byeEvent?.points ?? 7 : own)}${round.status === "closed" ? "" : " · rodada aberta"}`;
   return {
     id: match.id,
     opponent: bye ? "BYE" : data.names[getOpponentId(match, data.athleteId) ?? ""] ?? "Atleta",
     detail,
-    score: bye ? "Folga" : match.result_type === "double_walkover" ? "WO duplo" : match.result_type === "walkover" ? "WO" : `${mine} × ${other}`,
+    score: bye ? "Folga" : match.result_type === "double_walkover" ? "WO duplo" : match.result_type === "walkover" ? "WO" : gamesScore(match, first ? "one" : "two"),
     outcome: bye || !match.winner_athlete_id ? "none" : match.winner_athlete_id === data.athleteId ? "win" : "loss",
   };
 }
@@ -126,7 +124,7 @@ export default function DesempenhoPage() {
       supabase.from("season_athlete_classes").select("season_id,class_number").eq("athlete_id", athleteId),
       supabase
         .from("matches")
-        .select("id,season_id,round_id,class_number,status,result_type,athlete_one_id,athlete_two_id,athlete_one_sets,athlete_two_sets,athlete_one_games,athlete_two_games,athlete_one_points,athlete_two_points,winner_athlete_id")
+        .select("id,season_id,round_id,class_number,status,result_type,athlete_one_id,athlete_two_id,athlete_one_sets,athlete_two_sets,athlete_one_games,athlete_two_games,athlete_one_tiebreak,athlete_two_tiebreak,athlete_one_points,athlete_two_points,winner_athlete_id")
         .or(`athlete_one_id.eq.${athleteId},athlete_two_id.eq.${athleteId}`)
         .in("status", FINISHED_MATCH_STATUSES),
       supabase.from("match_events").select("id,season_id,round_id,event_type,points").eq("athlete_id", athleteId).in("event_type", ["bye", "licensed"]),
