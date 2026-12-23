@@ -24,8 +24,7 @@ export function seasonTitle(season: { name: string; year: number }) {
 }
 
 function calendarDay(date: Date) {
-  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
-  return Date.parse(`${parts}T00:00:00Z`) / 86_400_000;
+  return Date.parse(`${dayInput(date)}T00:00:00Z`) / 86_400_000;
 }
 
 /** Prazo da rodada em texto, comparando dias do calendário no horário de Brasília. */
@@ -38,6 +37,19 @@ export function deadlineLabel(closesAt: string | null | undefined, now = new Dat
   if (days < 0) return `O prazo era ${day}`;
   if (days === 0) return `Jogar até hoje, ${day}`;
   return `Jogar até ${day} · ${days === 1 ? "falta 1 dia" : `faltam ${days} dias`}`;
+}
+
+/** Dia do calendário em Brasília (AAAA-MM-DD), no formato do campo de data. */
+export function dayInput(date: Date) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+}
+
+/** Fim do dia escolhido, em Brasília; nulo quando a data não existe ou já passou. */
+export function deadlineFromDay(day: string, now = new Date()) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const date = new Date(`${day}T23:59:59-03:00`);
+  if (Number.isNaN(date.getTime()) || dayInput(date) !== day || day < dayInput(now)) return null;
+  return date.toISOString();
 }
 
 export function dateLabel(value: string) {

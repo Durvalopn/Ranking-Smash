@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { dateLabel, dayInput, deadlineFromDay } from "@/lib/athlete-view";
 import { buildRoundDraw, type DrawAthlete, type ExistingMatch } from "@/lib/round-draw";
 
 export type AdminSeason = {
@@ -82,10 +83,7 @@ const statusLabel: Record<string, string> = {
   cancelled: "Cancelada",
 };
 
-const date = (value?: string | null) =>
-  value
-    ? new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(value))
-    : "Ainda não definida";
+const DEADLINE_ERROR = "Informe a data limite da rodada, de hoje em diante.";
 
 export default function AdminPanel({
   seasons = [],
@@ -102,6 +100,8 @@ export default function AdminPanel({
   );
   const [generating, setGenerating] = useState(false);
   const [closingRound, setClosingRound] = useState(false);
+  const [deadlineDay, setDeadlineDay] = useState("");
+  const [savingDeadline, setSavingDeadline] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const reconciledRounds = useRef(new Set<string>());
@@ -120,6 +120,13 @@ export default function AdminPanel({
       ["registration", "active"].includes(season.status) &&
       (nextRoundNumber <= roundLimit || seasonRounds.some((round) => round.status === "open" && !round.matchesCount)),
   );
+
+  const drawnRound = seasonRounds.find((round) => round.status === "open" && round.matchesCount);
+  const savedDeadlineDay = drawnRound?.endsAt ? dayInput(new Date(drawnRound.endsAt)) : "";
+
+  useEffect(() => {
+    setDeadlineDay(savedDeadlineDay);
+  }, [seasonId, drawnRound?.id, savedDeadlineDay]);
 
   function clearFeedback() {
     setMessage("");
@@ -289,10 +296,48 @@ export default function AdminPanel({
       });
   }, [season, seasonRounds]);
 
+  async function saveDeadline(roundId: string, roundNumber: number, closesAt: string) {
+    const { data: savedRound, error: deadlineError } = await db
+      .from("rounds")
+      .update({ closes_at: closesAt })
+      .eq("id", roundId)
+      .eq("status", "open")
+      .select("id")
+      .maybeSingle();
+    if (deadlineError) throw new Error(`Não foi possível salvar a data limite da Rodada ${roundNumber}: ${deadlineError.message}`);
+    if (!savedRound) throw new Error("A rodada deixou de estar aberta ou você não tem permissão para alterar a data limite.");
+  }
+
+  async function changeDeadline() {
+    clearFeedback();
+    if (!drawnRound) return;
+    const closesAt = deadlineFromDay(deadlineDay);
+    if (!closesAt) {
+      setError(DEADLINE_ERROR);
+      return;
+    }
+
+    setSavingDeadline(true);
+    try {
+      await saveDeadline(drawnRound.id, drawnRound.number, closesAt);
+      setMessage(`Data limite da Rodada ${drawnRound.number}: ${dateLabel(closesAt)}.`);
+      await onRefresh?.();
+    } catch (deadlineError) {
+      setError(deadlineError instanceof Error ? deadlineError.message : "Não foi possível salvar a data limite.");
+    } finally {
+      setSavingDeadline(false);
+    }
+  }
+
   async function generateRound() {
     clearFeedback();
     if (!season || !["registration", "active"].includes(season.status)) {
       setError("Selecione uma temporada em inscrição ou ativa para gerar uma rodada.");
+      return;
+    }
+    const closesAt = deadlineFromDay(deadlineDay);
+    if (!closesAt) {
+      setError(DEADLINE_ERROR);
       return;
     }
 
@@ -449,11 +494,14 @@ export default function AdminPanel({
             round_number: roundNumber,
             name: `Rodada ${roundNumber}`,
             status: "open",
+            closes_at: closesAt,
           })
           .select("id")
           .single();
         if (createRoundError) throw new Error(`Não foi possível criar a Rodada ${roundNumber}: ${createRoundError.message}`);
         roundId = newRound.id;
+      } else {
+        await saveDeadline(roundId, roundNumber, closesAt);
       }
 
       const matchRows = draw.map((pair) => ({
@@ -522,7 +570,7 @@ export default function AdminPanel({
       const drawMessage =
         `Rodada ${roundNumber} gerada com ${draw.length} partida(s)` +
         (byeCount ? ` e ${byeCount} BYE(s)` : "") +
-        ".";
+        `. Data limite: ${dateLabel(closesAt)}.`;
       const finalDrawMessage = birthDateWarning ? `${drawMessage} ${birthDateWarning}` : drawMessage;
       if (standingsError) {
         setError(`${finalDrawMessage} Não foi possível atualizar a classificação: ${standingsError.message}`);
@@ -626,7 +674,29 @@ export default function AdminPanel({
         </div>
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-2">
+      <div className="mt-5 flex flex-wrap items-end gap-2">
+        <label className="text-sm text-green-700">
+          Data limite da rodada{drawnRound ? ` ${drawnRound.number}` : canGenerate ? ` ${current?.status === "open" ? current.number : nextRoundNumber}` : ""}
+          <input
+            type="date"
+            required
+            min={dayInput(new Date())}
+            value={deadlineDay}
+            onChange={(event) => setDeadlineDay(event.target.value)}
+            disabled={generating || closingRound || savingDeadline || (!drawnRound && !canGenerate)}
+            className="mt-2 block rounded-lg border border-green-300 bg-white px-3 py-2 text-green-900 disabled:opacity-50"
+          />
+        </label>
+        {drawnRound && (
+          <button
+            type="button"
+            onClick={() => void changeDeadline()}
+            disabled={savingDeadline || generating || closingRound || !deadlineDay || deadlineDay === savedDeadlineDay}
+            className="rounded-lg border border-green-700 bg-white px-4 py-2 font-semibold text-green-800 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {savingDeadline ? "Salvando data..." : "Salvar data"}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => void generateRound()}
@@ -677,8 +747,8 @@ export default function AdminPanel({
         </div>
       </div>
 
-      {message && <p className="mt-4 rounded-lg bg-emerald-500/10 p-3 text-sm text-emerald-300">{message}</p>}
-      {error && <p className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
+      {message && <p className="mt-4 rounded-lg bg-emerald-500/10 p-3 text-sm text-green-900">{message}</p>}
+      {error && <p className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-800">{error}</p>}
 
       <div className="mt-6 grid gap-3 md:grid-cols-2">
         {seasonRounds.map((round) => (
@@ -686,8 +756,8 @@ export default function AdminPanel({
             <div>
               <p className="font-semibold text-green-900">Rodada {round.number}</p>
               <p className="text-sm text-green-600">
-                {round.matchesCount ?? 0} partida(s) · {statusLabel[round.status] ?? round.status} · Finaliza em{" "}
-                {date(round.endsAt)}
+                {round.matchesCount ?? 0} partida(s) · {statusLabel[round.status] ?? round.status} · Data limite:{" "}
+                {round.endsAt ? dateLabel(round.endsAt) : "não definida"}
               </p>
             </div>
             <Link href={`/partidas?round=${round.id}`} className="text-sm font-semibold text-emerald-300">

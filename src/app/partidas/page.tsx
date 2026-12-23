@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Trophy } from "lucide-react";
+import { CalendarClock, Trophy } from "lucide-react";
 import { AthletePage, Badge, Notice, PageTitle, Pill, SelectField, WhatsAppIcon } from "@/components/athlete/ui";
 import { createClient } from "@/lib/supabase/client";
-import { CLASS_NUMBERS, classPill, classTitle, seasonTitle } from "@/lib/athlete-view";
+import { CLASS_NUMBERS, classPill, classTitle, deadlineLabel, seasonTitle } from "@/lib/athlete-view";
 import { loadMatchProfiles } from "@/lib/match-profiles";
 import { isBye, isPending } from "@/lib/match-result";
 import { whatsappUrl } from "@/lib/whatsapp";
 
 type Season={id:string;name:string;year:number;status:string;season_type:string|null;created_at?:string};
-type Round={id:string;season_id:string;round_number:number;name:string;status:string};
+type Round={id:string;season_id:string;round_number:number;name:string;status:string;closes_at:string|null};
 type Match={id:string;season_id:string;round_id:string;class_number:number;athlete_one_id:string;athlete_two_id:string|null;status:string;result_type:string|null;athlete_one_sets:number|null;athlete_two_sets:number|null;athlete_one_games:number|null;athlete_two_games:number|null;athlete_one_tiebreak:number|null;athlete_two_tiebreak:number|null;athlete_one_points:number|null;athlete_two_points:number|null;winner_athlete_id:string|null;draw_order:number|null};
 type Athlete={id:string;user_id:string};
 type Profile={id:string;full_name:string|null};
@@ -69,7 +69,7 @@ export default function PartidasPage(){
    const{data:{user}}=await supabase.auth.getUser();
    const[seasonQuery,roundQuery,ownQuery]=await Promise.all([
     supabase.from("seasons").select("id,name,year,status,season_type,created_at").order("created_at",{ascending:true}),
-    supabase.from("rounds").select("id,season_id,round_number,name,status").order("round_number",{ascending:true}),
+    supabase.from("rounds").select("id,season_id,round_number,name,status,closes_at").order("round_number",{ascending:true}),
     user?supabase.from("athletes").select("id,current_class").eq("user_id",user.id).maybeSingle():null,
    ]);
    if(!mounted)return;
@@ -134,6 +134,7 @@ export default function PartidasPage(){
  const selectedClass=classes.find(c=>c===classFilter)??classes.find(c=>c===ownClass)??classes[0];
  const shown=roundMatches.filter(m=>m.class_number===selectedClass).sort((a,b)=>Number(isOwnMatch(b))-Number(isOwnMatch(a)));
  const open=shown.filter(isPending).length;
+ const deadline=round?.status==="open"?deadlineLabel(round.closes_at):null;
  return <AthletePage>
   <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"><PageTitle>Partidas</PageTitle>{seasons.length>0&&<SelectField label="Temporada" value={season?.id??""} onChange={value=>{setSeasonFilter(value);setRoundFilter("")}}>{seasons.map(s=><option key={s.id} value={s.id}>{seasonTitle(s)}</option>)}</SelectField>}</div>
   {loading?<Notice>Carregando partidas...</Notice>:error?<Notice tone="error">{error}</Notice>:!round?<Notice>Nenhuma partida encontrada nesta temporada.</Notice>:<>
@@ -141,6 +142,7 @@ export default function PartidasPage(){
     <div role="group" aria-labelledby="escolha-rodada"><h2 id="escolha-rodada" className="mb-2 text-sm font-semibold text-green-950">Rodada</h2><div className="flex flex-wrap gap-2">{seasonRounds.map(r=><Pill key={r.id} active={r.id===round.id} onClick={()=>setRoundFilter(r.id)}>{roundPill(r)}</Pill>)}</div></div>
     <div role="group" aria-labelledby="escolha-classe"><h2 id="escolha-classe" className="mb-2 text-sm font-semibold text-green-950">Classe</h2><div className="flex flex-wrap gap-2">{classes.map(c=><Pill key={c} active={c===selectedClass} onClick={()=>setClassFilter(c)}>{classPill(c,c===ownClass)}</Pill>)}</div></div>
    </div>
+   {deadline&&<p className="flex items-center gap-2 text-sm font-semibold text-amber-800"><CalendarClock aria-hidden className="h-4 w-4 shrink-0"/>{deadline}</p>}
    <p className="text-sm text-slate-600" aria-live="polite">{selectedClass?`${classTitle(selectedClass)} · `:""}{shown.length} {shown.length===1?"confronto":"confrontos"} · {open} aguardando resultado</p>
    <div className="grid items-start gap-4 lg:grid-cols-2">{shown.map(match=><MatchCard key={match.id} match={match} names={names} phones={phones} ownId={own?.id??null}/>)}</div>
   </>}
