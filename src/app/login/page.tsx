@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { isEmailNotConfirmed } from "@/lib/registration";
 import { createClient } from "@/lib/supabase/client";
 
 function TennisBallIcon() {
@@ -50,7 +51,7 @@ function getSafeRedirectPath(): string {
 function translateAuthError(message: string): string {
   const normalizedMessage = message.toLowerCase();
   if (normalizedMessage.includes("invalid login credentials")) return "E-mail ou senha incorretos.";
-  if (normalizedMessage.includes("email not confirmed")) return "Confirme seu e-mail antes de entrar.";
+  if (normalizedMessage.includes("email not confirmed")) return "Não foi possível liberar seu acesso. Tente novamente em alguns minutos.";
   if (normalizedMessage.includes("too many requests")) return "Muitas tentativas foram realizadas. Aguarde alguns minutos.";
   if (normalizedMessage.includes("failed to fetch") || normalizedMessage.includes("network")) return "Não foi possível conectar ao servidor. Verifique sua internet.";
   return "Não foi possível entrar. Confira os dados e tente novamente.";
@@ -59,10 +60,10 @@ function translateAuthError(message: string): string {
 function getCallbackErrorMessage(code: string | null): string {
   switch (code) {
     case "link_invalido":
-      return "O link de confirmação é inválido ou expirou. Solicite um novo e-mail de confirmação.";
+      return "O link é inválido ou expirou. Entre com seu e-mail e sua senha.";
     case "codigo_ausente":
     case "codigo_invalido_ou_expirado":
-      return "Não foi possível validar o link de confirmação. Solicite um novo e-mail.";
+      return "Não foi possível validar o link. Entre com seu e-mail e sua senha.";
     case "configuracao_indisponivel":
       return "O serviço de autenticação está indisponível no momento.";
     default:
@@ -120,7 +121,16 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
+      let { error } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
+      if (isEmailNotConfirmed(error)) {
+        // Conta criada quando o cadastro ainda exigia confirmação: libera e entra.
+        const response = await fetch("/api/auth/liberar-acesso", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: normalizedEmail, password }),
+        });
+        if (response.ok) ({ error } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password }));
+      }
       if (error) { setErrorMessage(translateAuthError(error.message)); return; }
       router.replace(getSafeRedirectPath());
       router.refresh();

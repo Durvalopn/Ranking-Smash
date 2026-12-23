@@ -69,16 +69,6 @@ function isPasswordValid(password: string): boolean {
   return Object.values(getPasswordValidation(password)).every(Boolean);
 }
 
-function translateAuthError(message: string): string {
-  const normalizedMessage = message.toLowerCase();
-  if (normalizedMessage.includes("user already registered") || normalizedMessage.includes("already been registered")) return "Já existe uma conta cadastrada com este e-mail.";
-  if (normalizedMessage.includes("invalid email")) return "Informe um endereço de e-mail válido.";
-  if (normalizedMessage.includes("password should be") || normalizedMessage.includes("weak password")) return "A senha informada não atende aos requisitos de segurança.";
-  if (normalizedMessage.includes("rate limit") || normalizedMessage.includes("too many requests")) return "Muitas tentativas foram realizadas. Aguarde alguns minutos.";
-  if (normalizedMessage.includes("failed to fetch") || normalizedMessage.includes("network")) return "Não foi possível conectar ao servidor. Verifique sua internet.";
-  return "Não foi possível concluir o cadastro. Tente novamente.";
-}
-
 export default function CadastroPage() {
   const router = useRouter();
   const [supabase] = useState(() => createClient());
@@ -145,21 +135,28 @@ export default function CadastroPage() {
     isSubmittingRef.current = true;
     setIsLoading(true);
     const normalizedEmail = form.email.trim().toLowerCase();
-    const normalizedPhone = form.phone.replace(/\D/g, "");
-    const normalizedName = form.fullName.trim().replace(/\s+/g, " ");
-    const classNumber = Number(form.classNumber);
     try {
-      const emailRedirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent("/dashboard")}`;
-      const { data, error } = await supabase.auth.signUp({
-        email: normalizedEmail,
-        password: form.password,
-        options: {
-          emailRedirectTo,
-          data: { full_name: normalizedName, phone: normalizedPhone, birth_date: form.birthDate, class_number: classNumber },
-        },
+      const response = await fetch("/api/auth/cadastro", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: form.fullName,
+          birthDate: form.birthDate,
+          phone: form.phone,
+          classNumber: form.classNumber,
+          email: normalizedEmail,
+          password: form.password,
+          acceptedTerms: form.acceptedTerms,
+        }),
       });
-      if (error) { setErrorMessage(translateAuthError(error.message)); return; }
-      if (data.session) {
+      if (!response.ok) {
+        const result = await response.json().catch(() => null) as { error?: string } | null;
+        setErrorMessage(result?.error ?? "Não foi possível concluir o cadastro. Tente novamente.");
+        return;
+      }
+
+      const { error } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password: form.password });
+      if (!error) {
         router.replace("/dashboard");
         router.refresh();
         return;
@@ -167,7 +164,7 @@ export default function CadastroPage() {
       setForm(INITIAL_FORM);
       setShowPassword(false);
       setShowPasswordConfirmation(false);
-      setSuccessMessage("Cadastro realizado. Enviamos um link de confirmação para o seu e-mail. Verifique também a caixa de spam.");
+      setSuccessMessage("Sua conta está pronta. Entre com seu e-mail e sua senha.");
     } catch {
       setErrorMessage("Ocorreu um erro inesperado. Aguarde alguns instantes e tente novamente.");
     } finally {
@@ -196,7 +193,7 @@ export default function CadastroPage() {
           <div className="mb-8 text-center lg:hidden"><Link href="/" className="inline-flex items-center gap-3 rounded-xl text-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400" aria-label="Voltar para a página inicial do Ranking Smash"><TennisBallIcon /><span className="text-left"><strong className="block text-lg text-green-900">Ranking Smash</strong><span className="text-xs text-green-600">Sua competição, em um só lugar</span></span></Link></div>
           <div className="rounded-3xl border border-white/10 bg-green-50/85 p-6 shadow-2xl shadow-green-200/30 backdrop-blur-xl sm:p-8">
             <header><p className="text-sm font-bold uppercase tracking-widest text-emerald-400">Novo atleta</p><h2 id="registration-title" className="mt-2 text-3xl font-bold tracking-tight text-green-900">Crie sua conta</h2><p className="mt-3 text-sm leading-6 text-green-600">Preencha seus dados para participar do App Ranking Smash.</p></header>
-            {successMessage && <div role="status" aria-live="polite" className="mt-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-4 text-sm leading-6 text-emerald-200"><p className="font-semibold">Cadastro recebido!</p><p className="mt-1">{successMessage}</p><Link href="/login" className="mt-3 inline-flex font-bold text-emerald-300 underline underline-offset-4 transition hover:text-green-900">Ir para o login</Link></div>}
+            {successMessage && <div role="status" aria-live="polite" className="mt-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-4 text-sm leading-6 text-emerald-200"><p className="font-semibold">Cadastro realizado!</p><p className="mt-1">{successMessage}</p><Link href="/login" className="mt-3 inline-flex font-bold text-emerald-300 underline underline-offset-4 transition hover:text-green-900">Ir para o login</Link></div>}
             {errorMessage && <div role="alert" aria-live="assertive" className="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm leading-6 text-red-200">{errorMessage}</div>}
             <form onSubmit={handleSubmit} className="mt-7 space-y-6" noValidate>
               <fieldset disabled={isLoading} className="space-y-6"><legend className="sr-only">Dados do atleta</legend>
