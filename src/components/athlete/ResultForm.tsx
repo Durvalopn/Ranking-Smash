@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Minus, Plus, Trophy } from "lucide-react";
 import clsx from "clsx";
 import { Avatar, Card, Notice, primaryButton, secondaryButton } from "@/components/athlete/ui";
-import { buildResultFields, resultPoints, resultProblem, resultWinner, type ResultInput, type ResultType, type Winner } from "@/lib/match-submission";
+import { buildResultFields, hasTiebreak, MAX_GAMES, resultPoints, resultProblem, resultWinner, type ResultInput, type ResultType, type Winner } from "@/lib/match-submission";
 import { createClient } from "@/lib/supabase/client";
 
 const types: { value: ResultType; label: string }[] = [
@@ -14,30 +14,30 @@ const types: { value: ResultType; label: string }[] = [
   { value: "walkover", label: "WO" },
   { value: "double_walkover", label: "WO duplo" },
 ];
-const MAX_GAMES = 99;
+const MAX_TIEBREAK = 99;
 
 const choice = (active: boolean) =>
   clsx("min-h-11 rounded-xl border px-2 text-sm font-semibold transition", active ? "border-green-700 bg-green-700 text-white" : "border-green-300 bg-white text-green-800 hover:border-green-500 hover:bg-green-50");
 
-function GamesStepper({ name, label, own, value, onChange }: { name: string; label: string; own?: boolean; value: number; onChange: (value: number) => void }) {
-  const set = (next: number) => onChange(Math.min(MAX_GAMES, Math.max(0, next)));
+function ScoreStepper({ unit, name, label, own, value, max, onChange }: { unit: string; name?: string; label: string; own?: boolean; value: number; max: number; onChange: (value: number) => void }) {
+  const set = (next: number) => onChange(Math.min(max, Math.max(0, next)));
   return (
     <div className="flex min-w-0 flex-col items-center">
-      <Avatar name={name} own={own} />
+      {name && <Avatar name={name} own={own} />}
       <p className="mt-2 text-center text-sm font-bold">{label}</p>
       <div className="mt-auto flex items-center gap-1 pt-3">
-        <button type="button" aria-label={`Diminuir games: ${label}`} disabled={value === 0} onClick={() => set(value - 1)} className="grid h-11 w-11 place-items-center rounded-xl border border-green-300 text-green-800 hover:bg-green-50">
+        <button type="button" aria-label={`Diminuir ${unit}: ${label}`} disabled={value === 0} onClick={() => set(value - 1)} className="grid h-11 w-11 place-items-center rounded-xl border border-green-300 text-green-800 hover:bg-green-50 disabled:opacity-40">
           <Minus aria-hidden className="h-5 w-5" />
         </button>
         <input
-          aria-label={`Games: ${label}`}
+          aria-label={`${unit[0].toUpperCase()}${unit.slice(1)}: ${label}`}
           inputMode="numeric"
           value={value}
           onFocus={(event) => event.target.select()}
-          onChange={(event) => set(Number(event.target.value.replace(/\D/g, "").slice(-2)) || 0)}
+          onChange={(event) => set(Number(event.target.value.replace(/\D/g, "").slice(-String(max).length)) || 0)}
           className="h-11 w-12 rounded-lg bg-transparent text-center text-4xl font-bold text-green-950"
         />
-        <button type="button" aria-label={`Aumentar games: ${label}`} onClick={() => set(value + 1)} className="grid h-11 w-11 place-items-center rounded-xl bg-green-700 text-white hover:bg-green-800">
+        <button type="button" aria-label={`Aumentar ${unit}: ${label}`} disabled={value === max} onClick={() => set(value + 1)} className="grid h-11 w-11 place-items-center rounded-xl bg-green-700 text-white hover:bg-green-800 disabled:opacity-40">
           <Plus aria-hidden className="h-5 w-5" />
         </button>
       </div>
@@ -72,6 +72,7 @@ export default function ResultForm({
     setError("");
   };
   const problem = resultProblem(input);
+  const tiebreak = hasTiebreak(input.myGames, input.opponentGames);
   const winner = resultWinner(input);
   const points = problem ? null : resultPoints(input);
   const opponentFirstName = opponentName.split(/\s+/)[0];
@@ -81,8 +82,8 @@ export default function ResultForm({
       : input.type === "walkover"
         ? winner === "me" ? "Você venceu por WO" : `${opponentName} venceu por WO`
         : winner === "me"
-          ? `Você venceu por ${input.myGames} × ${input.opponentGames}`
-          : `${opponentName} venceu por ${input.opponentGames} × ${input.myGames}`;
+          ? `Você venceu por ${input.myGames} × ${input.opponentGames}${tiebreak ? ` (${input.myTiebreak}-${input.opponentTiebreak})` : ""}`
+          : `${opponentName} venceu por ${input.opponentGames} × ${input.myGames}${tiebreak ? ` (${input.opponentTiebreak}-${input.myTiebreak})` : ""}`;
 
   async function save() {
     if (saving || problem) return;
@@ -126,9 +127,18 @@ export default function ResultForm({
         <Card>
           <h2 className="text-sm font-semibold text-green-950">Quantos games cada um fez?</h2>
           <div className="mt-4 grid grid-cols-2 gap-2">
-            <GamesStepper name={athleteName} label="Você" own value={input.myGames} onChange={(myGames) => update({ myGames })} />
-            <GamesStepper name={opponentName} label={opponentName} value={input.opponentGames} onChange={(opponentGames) => update({ opponentGames })} />
+            <ScoreStepper unit="games" max={MAX_GAMES} name={athleteName} label="Você" own value={input.myGames} onChange={(myGames) => update({ myGames })} />
+            <ScoreStepper unit="games" max={MAX_GAMES} name={opponentName} label={opponentName} value={input.opponentGames} onChange={(opponentGames) => update({ opponentGames })} />
           </div>
+          {tiebreak && (
+            <div className="mt-5 border-t border-green-100 pt-4">
+              <h2 className="text-sm font-semibold text-green-950">Quanto foi o tiebreak?</h2>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <ScoreStepper unit="pontos do tiebreak" max={MAX_TIEBREAK} label="Você" value={input.myTiebreak} onChange={(myTiebreak) => update({ myTiebreak })} />
+                <ScoreStepper unit="pontos do tiebreak" max={MAX_TIEBREAK} label={opponentName} value={input.opponentTiebreak} onChange={(opponentTiebreak) => update({ opponentTiebreak })} />
+              </div>
+            </div>
+          )}
         </Card>
       )}
 

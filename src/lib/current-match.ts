@@ -19,6 +19,8 @@ export type CurrentMatch = {
   result_type: string | null;
   athlete_one_games: number | null;
   athlete_two_games: number | null;
+  athlete_one_tiebreak: number | null;
+  athlete_two_tiebreak: number | null;
   athlete_one_points: number | null;
   athlete_two_points: number | null;
   winner_athlete_id: string | null;
@@ -27,7 +29,7 @@ export type CurrentMatch = {
 export type Opponent = { name: string; phone: string | null; contactError: boolean };
 
 const MATCH_FIELDS =
-  "id,season_id,round_id,class_number,athlete_one_id,athlete_two_id,status,result_type,athlete_one_games,athlete_two_games,athlete_one_points,athlete_two_points,winner_athlete_id,draw_order";
+  "id,season_id,round_id,class_number,athlete_one_id,athlete_two_id,status,result_type,athlete_one_games,athlete_two_games,athlete_one_tiebreak,athlete_two_tiebreak,athlete_one_points,athlete_two_points,winner_athlete_id,draw_order";
 
 /** Status em que o próprio atleta pode lançar ou corrigir o resultado. */
 const EDITABLE_STATUSES = ["scheduled", "pending", "awaiting_result", "contested", "result_submitted", "completed", "walkover"];
