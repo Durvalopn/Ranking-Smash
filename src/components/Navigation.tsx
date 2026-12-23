@@ -7,10 +7,11 @@ import { Bell, ChartNoAxesColumn, CircleUserRound, House, ShieldCheck, Swords, T
 import clsx from "clsx";
 import { createClient } from "@/lib/supabase/client";
 import { initials } from "@/lib/athlete-view";
+import { loadRankingHistory, SEEN_EVENT, unreadNotifications } from "@/lib/load-ranking-history";
 
 const ADMIN_EMAIL = "eng.durvalneto@gmail.com";
 const links = [
-  { href: "/dashboard", label: "Início", icon: House, also: ["/resultados"] },
+  { href: "/dashboard", label: "Início", icon: House, also: ["/resultados", "/recordes"] },
   { href: "/partidas", label: "Partidas", icon: Swords, also: [] },
   { href: "/classificacao", label: "Classificação", icon: Trophy, also: [] },
   { href: "/desempenho", label: "Desempenho", icon: ChartNoAxesColumn, also: [] },
@@ -27,6 +28,7 @@ export default function Navigation() {
   const pathname = usePathname();
   const [isAdmin, setIsAdmin] = useState(false);
   const [name, setName] = useState("");
+  const [unread, setUnread] = useState(0);
   const supabase = createClient();
 
   useEffect(() => {
@@ -58,6 +60,19 @@ export default function Navigation() {
     const timer = window.setInterval(() => { void check(); }, 5000);
     return () => { active = false; window.clearInterval(timer); };
   }, [pathname, supabase]);
+
+  useEffect(() => {
+    let active = true;
+    const count = () =>
+      loadRankingHistory()
+        .then((history) => { if (active) setUnread(unreadNotifications(history).length); })
+        .catch((error) => console.error("[menu] Não foi possível contar as notificações.", error));
+    const refresh = () => void count();
+    refresh();
+    window.addEventListener(SEEN_EVENT, refresh);
+    window.addEventListener("focus", refresh);
+    return () => { active = false; window.removeEventListener(SEEN_EVENT, refresh); window.removeEventListener("focus", refresh); };
+  }, [pathname]);
 
   const inside = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const isActive = (link: { href: string; also: string[] }) => inside(link.href) || link.also.some(inside);
@@ -96,8 +111,11 @@ export default function Navigation() {
                 <ShieldCheck aria-hidden className="h-6 w-6" />
               </Link>
             )}
-            <Link href="/notificacoes" aria-label="Avisos" title="Avisos" className={iconLink(inside("/notificacoes"))}>
+            <Link href="/notificacoes" aria-label={unread ? `Notificações, ${unread} ${unread === 1 ? "nova" : "novas"}` : "Notificações"} title="Notificações" className={clsx("relative", iconLink(inside("/notificacoes")))}>
               <Bell aria-hidden className="h-6 w-6" />
+              {unread > 0 && !inside("/notificacoes") && (
+                <span aria-hidden className="absolute right-0 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-red-600 px-1 text-[11px] font-bold text-white ring-2 ring-white">{unread > 9 ? "9+" : unread}</span>
+              )}
             </Link>
             <Link href="/perfil" aria-label="Perfil" title="Perfil" className="hidden h-11 w-11 place-items-center rounded-full bg-green-700 text-sm font-bold text-white hover:bg-green-800 lg:grid">
               {name ? initials(name) : <CircleUserRound aria-hidden className="h-6 w-6" />}

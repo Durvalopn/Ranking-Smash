@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { CalendarClock, ClipboardPen } from "lucide-react";
+import HomeHighlights from "@/components/athlete/HomeHighlights";
 import StatusControl from "@/components/athlete/StatusControl";
 import { AthletePage, Avatar, Card, CardTitle, GameRow, Notice, WhatsAppIcon, primaryButton, secondaryButton, type GameLine } from "@/components/athlete/ui";
 import { classTitle, deadlineLabel, seasonTitle } from "@/lib/athlete-view";
@@ -207,6 +208,7 @@ export default async function DashboardPage() {
         </Card>
 
         <div className="space-y-4 lg:space-y-5">
+          <HomeHighlights />
           <Card>
             <div className="flex items-center justify-between gap-3">
               <CardTitle>Últimos jogos</CardTitle>

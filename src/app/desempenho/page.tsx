@@ -35,15 +35,14 @@ function matchLine(match: Match, round: Round, data: Loaded): GameLine {
   };
 }
 
-/** Os números contam só rodadas encerradas; a lista mostra todos os resultados já lançados. */
+/** Os números contam todo resultado já lançado, como na Classificação, mesmo com a rodada aberta. */
 function summarize(season: Season, data: Loaded): SeasonSummary {
   const rounds = new Map(data.rounds.filter((round) => round.season_id === season.id).map((round) => [round.id, round]));
-  const isClosed = (roundId: string) => rounds.get(roundId)?.status === "closed";
   const stat = emptyStat();
   const matches = data.matches.filter((match) => match.season_id === season.id && rounds.has(match.round_id));
   const events = data.events.filter((event) => event.season_id === season.id && rounds.has(event.round_id));
-  for (const match of matches) if (isClosed(match.round_id)) addMatchToStat(stat, match, data.athleteId);
-  for (const event of events) if (isClosed(event.round_id)) stat.points += event.points;
+  for (const match of matches) addMatchToStat(stat, match, data.athleteId);
+  for (const event of events) stat.points += event.points;
 
   const byeRounds = new Set(matches.filter(isBye).map((match) => match.round_id));
   const lines = [
@@ -98,7 +97,7 @@ function Summary({ stat }: { stat: AthleteStat }) {
           </div>
         ))}
       </dl>
-      <p className="mt-4 text-xs text-slate-600">Os números entram quando a rodada é encerrada.</p>
+      <p className="mt-4 text-xs text-slate-600">Os números atualizam assim que o resultado é lançado.</p>
     </Card>
   );
 }
